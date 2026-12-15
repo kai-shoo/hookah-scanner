@@ -1,0 +1,28 @@
+*{box-sizing:border-box}
+:root{color-scheme:dark;--lime:#baff66;--grey:#9ca6a6}
+body{margin:0;background:#101314;color:#f6f7f5;font:16px system-ui,sans-serif}
+main{max-width:510px;margin:auto;padding:20px 20px 36px}
+header,footer,button{display:flex;align-items:center;gap:10px}
+header{font-weight:750;font-size:20px;letter-spacing:-.7px}
+header svg,#clear{color:var(--lime)}
+small{margin-left:auto;letter-spacing:1px;color:var(--lime);font:600 11px monospace;border:1px solid #48593a;border-radius:20px;padding:5px 10px}
+h1{font-size:clamp(28px,5vh,36px);letter-spacing:-1.3px;margin:4vh 0 4px}
+p{margin:0;color:var(--grey);font-size:14px}
+#viewer{margin-top:20px;position:relative;display:grid;place-items:center;overflow:hidden;height:clamp(185px,32vh,320px);border:1px solid #343c37;border-radius:24px;background:radial-gradient(#87958436 1px,transparent 1px) center/16px 16px,radial-gradient(ellipse,#344034,#191e1e 74%)}
+#art{width:80%;height:72%;position:absolute}
+video{width:100%;height:100%;object-fit:cover;position:absolute}
+video:not([hidden])+svg #bars,[hidden]{display:none}
+#status{text-align:center;margin:15px 0 20px}
+button{color:inherit;background:#232829;border:0;border-radius:16px;width:100%;min-height:52px;justify-content:center;cursor:pointer;font:600 16px system-ui;margin-top:10px}
+button:active{opacity:.7}
+button svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8}
+#start,#copy{background:var(--lime);color:#15200f}
+footer{justify-content:space-between;margin-top:28px}
+h2{font-size:20px;letter-spacing:-.5px;margin:0}
+#clear{width:auto;background:none;font-size:14px;margin:0;min-height:36px}
+#items p{padding:16px 0}
+#items button{padding:14px;font-size:14px;text-align:left}
+#items span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#c2cbcc;font:14px monospace}
+dialog{background:#1b2021;color:inherit;width:min(90%,430px);border:1px solid #404948;border-radius:22px;padding:22px}
+dialog::backdrop{background:#000a}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;user-select:text;font-size:17px}
