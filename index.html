@@ -4,15 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101314">
 <title>Hookah Scan</title>
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 <script defer src="vendor/zxing.js"></script>
-<script defer src="app.js?v=2"></script>
+<script defer src="app.js?v=3"></script>
 <main>
 <header><svg viewBox="0 0 32 32" width="32" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M3 11V4H10 M22 4H29V11 M29 21V28H22 M10 28H3V21 M10 11V21 M16 11V21 M22 11V21"/></svg>Hookah Scan <small>БЕТА</small></header>
 <h1>Сканер кодов</h1>
 <p>QR · EAN-13 · Data Matrix</p>
-<div id="modes" role="group" aria-label="Режим сканирования"><button aria-pressed="true">Авто</button><button aria-pressed="false">ZXing</button><button aria-pressed="false">TapirScan</button><button aria-pressed="false">Сравнить</button></div>
+<p class="legend">TapirScan · Medium, Very High, Turbo 8</p>
+<div id="modes" role="group" aria-label="Режим сканирования"><button aria-pressed="true">Авто</button><button aria-pressed="false">ZXing</button><button aria-pressed="false">Medium</button><button aria-pressed="false">Very High</button><button aria-pressed="false">Turbo 8</button><button aria-pressed="false">Сравнить</button></div>
 <section id="viewer">
 <video playsinline muted autoplay hidden></video>
 <svg id="art" viewBox="0 0 280 172" fill="none">

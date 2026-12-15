@@ -26,8 +26,10 @@ h2{font-size:20px;letter-spacing:-.5px;margin:0}
 dialog{background:#1b2021;color:inherit;width:min(90%,430px);border:1px solid #404948;border-radius:22px;padding:22px}
 dialog::backdrop{background:#000a}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;user-select:text;font-size:17px}
-#modes{display:flex;gap:2px;background:#1e2424;border-radius:14px;padding:4px;margin-top:18px}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#1e2424;border-radius:14px;padding:4px;margin-top:6px}
 #modes button{min-height:36px;margin:0;background:transparent;color:#c2cbcc;font-size:clamp(12px,3.55vw,14px);border-radius:11px;width:auto;flex:1;padding:0 4px}
 #modes [aria-pressed=true]{background:#394632;color:var(--lime)}
 #viewer{margin-top:12px}
+#status{white-space:pre-line}
+.legend{font-size:12px;margin-top:14px}
 #report{font-size:14px;color:#cad5ce;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}

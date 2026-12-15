@@ -57,31 +57,66 @@ function save(){
 $('#clear').onclick = () => { records=[]; save() }
 render()
 
-ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>new URL('vendor/zxing_reader.wasm',location.href).href}})
 const formats = ['QRCode','EAN13','DataMatrix']
+const autoOrder = ['Medium','ZXing','Very High']
+const comparison = [...autoOrder,'Turbo 8']
 const modes = document.querySelectorAll('#modes button')
-let mode = 'Авто', tapir
+const engines = new Map()
+let mode = 'Авто', startedAt
+
+async function initialize(name){
+  if(name==='ZXing'){
+    await ZXingWASM.prepareZXingModule({
+      overrides:{locateFile:()=>new URL('vendor/zxing_reader.wasm',location.href).href},
+      fireImmediately:true
+    })
+    return image=>ZXingWASM.readBarcodes(image,{formats,maxNumberOfSymbols:1,textMode:'Plain'})
+  }
+  const {Scanner} = await import('./vendor/tapirscan/dist/browser.js')
+  const options = name==='Turbo 8' ? {experimentalTurbo:8,eanAddOnPolicy:'ignore'}
+    : {mode:name==='Medium'?'medium':'very-high'}
+  const scanner = new Scanner({...options,formats})
+  try { await scanner.ready }
+  catch(error){ scanner.dispose(); throw error }
+  return async image=>(await scanner.scan(image,{stopAfterFirst:true})).barcodes
+}
+
+function engine(name){
+  if(!engines.has(name)){
+    const loading = initialize(name).catch(error=>{
+      engines.delete(name)
+      throw error
+    })
+    engines.set(name,loading)
+  }
+  return engines.get(name)
+}
+
+// Never pass warm-up results through the history or camera flow.
+async function warm(name){
+  try {
+    const read = await engine(name)
+    await read(new ImageData(160,96))
+  } catch(error){ console.warn(name,error) }
+}
+warm('Medium').then(()=>warm('Very High'))
+warm('ZXing')
+
 for(const button of modes) button.onclick = () => {
   stop()
   mode = button.textContent
   for(const item of modes) item.setAttribute('aria-pressed',String(item===button))
-  if(mode==='Сравнить') statusLine.textContent='Оба сканера получат один и тот же кадр'
+  if(mode==='Сравнить') statusLine.textContent='Четыре сканера проверят один кадр'
+  if(mode==='Сравнить' || mode==='Turbo 8'){
+    if(!engines.has('Turbo 8')) warm('Turbo 8')
+  }
 }
 
 async function decode(name,image){
   const begin = performance.now()
   try {
-    let results
-    if(name==='ZXing'){
-      results = await ZXingWASM.readBarcodes(image,{formats,maxNumberOfSymbols:1,textMode:'Plain'})
-    } else {
-      if(!tapir){
-        const {Scanner} = await import('./vendor/tapirscan/dist/browser-medium.js')
-        tapir ??= new Scanner({formats})
-      }
-      results = (await tapir.scan(image,{stopAfterFirst:true})).barcodes
-    }
-    const result = results[0]
+    const read = await engine(name)
+    const [result] = await read(image)
     const ms = Math.round(performance.now()-begin)
     const type = result && (({EAN13:'EAN-13',DataMatrix:'Data Matrix'})[result.format] || 'QR')
     return {name,ms,type,text:result?.text}
@@ -92,27 +127,34 @@ async function decode(name,image){
 }
 
 async function scan(image,id){
-  const runs = [await decode(mode==='TapirScan'?'TapirScan':'ZXing',image)]
-  if(id!==session) return true
-  if(mode==='Сравнить' || (mode==='Авто' && !runs[0].type)){
-    runs.push(await decode('TapirScan',image))
+  const order = mode==='Авто' ? autoOrder : mode==='Сравнить' ? comparison : [mode]
+  const runs = []
+  let firstHit
+  for(const name of order){
+    const run = await decode(name,image)
+    if(id!==session) return true
+    runs.push(run)
+    if(run.type){
+      firstHit ??= Math.round(performance.now()-startedAt)
+      if(mode!=='Сравнить') break
+    }
   }
-  if(id!==session) return true
-  const report = runs.map(r=>r.name+' · '+(r.error?'недоступен':(r.type || 'не найдено')+' · '+r.ms+' мс')).join('\n')
   const hits = runs.filter(r=>r.type)
+  const different = hits.some(r=>r.text!==hits[0].text || r.type!==hits[0].type)
+  const report = runs.map(r=>r.name+' · '+(r.error?'недоступен':(r.type || 'не найдено')+' · '+r.ms+' мс')
+    +(different && r.type?'\n'+r.text:'')).join('\n')
   if(!hits.length){
     statusLine.textContent = report
     if(runs.every(r=>r.error)){ stop(report); return true }
     return false
   }
-  const different = hits.length===2 && (hits[0].text!==hits[1].text || hits[0].type!==hits[1].type)
+  const timing = (active?'От первого кадра':'От выбора фото')+' до первого результата · '+firstHit+' мс'
   stop(different?'Найдены разные коды':'Код распознан')
-  const found = different ? hits : hits.slice(0,1)
-  for(const {type,text} of found){
+  for(const {type,text} of hits){
     records = [{type,text},...records.filter(r=>r.type!==type || r.text!==text)].slice(0,20)
   }
   save()
-  show(hits[0],report+(different?'\nВторой код сохранён в истории. Откройте его для проверки.':''))
+  show(hits[0],report+'\n'+timing+(different?'\nРезультаты различаются. Проверьте код.':''))
   return true
 }
 function stop(message='Поместите код с упаковки в рамку'){
@@ -128,6 +170,7 @@ async function frame(id){
   if(id!==session) return
   try {
     if(video.readyState>=2){
+      startedAt ??= performance.now()
       const scale=Math.min(1,1440/Math.max(video.videoWidth,video.videoHeight))
       canvas.width=Math.round(video.videoWidth*scale)
       canvas.height=Math.round(video.videoHeight*scale)
@@ -140,6 +183,7 @@ async function frame(id){
 start.onclick=async()=>{
   if(active) return stop()
   const id=++session
+  startedAt=undefined
   active=true
   $('#start span').textContent='Остановить камеру'
   statusLine.textContent='Подключаем камеру…'
@@ -158,6 +202,7 @@ $('#photo').onclick=()=>{stop();file.click()}
 file.onchange=async()=>{
   const image=file.files[0]
   if(!image) return
+  startedAt=performance.now()
   file.value=''
   const id=++session
   statusLine.textContent='Распознаём…'
