@@ -23,7 +23,8 @@ for(let x=45,i=0; x<235; i++){
   x+=w+3+(i%3)
 }
 
-function show(record){
+function show(record,report=''){
+  $('#report').textContent=report
   $('dialog h2').textContent = record.type
   $('pre').textContent = record.text
   $('#copy').textContent = 'Скопировать'
@@ -57,18 +58,61 @@ $('#clear').onclick = () => { records=[]; save() }
 render()
 
 ZXingWASM.prepareZXingModule({overrides:{locateFile:()=>new URL('vendor/zxing_reader.wasm',location.href).href}})
-async function scan(input,id){
-  const [result] = await ZXingWASM.readBarcodes(input,{
-    formats:['QRCode','EAN13','DataMatrix'],maxNumberOfSymbols:1,textMode:'Plain'
-  })
+const formats = ['QRCode','EAN13','DataMatrix']
+const modes = document.querySelectorAll('#modes button')
+let mode = 'Авто', tapir
+for(const button of modes) button.onclick = () => {
+  stop()
+  mode = button.textContent
+  for(const item of modes) item.setAttribute('aria-pressed',String(item===button))
+  if(mode==='Сравнить') statusLine.textContent='Оба сканера получат один и тот же кадр'
+}
+
+async function decode(name,image){
+  const begin = performance.now()
+  try {
+    let results
+    if(name==='ZXing'){
+      results = await ZXingWASM.readBarcodes(image,{formats,maxNumberOfSymbols:1,textMode:'Plain'})
+    } else {
+      if(!tapir){
+        const {Scanner} = await import('./vendor/tapirscan/dist/browser-medium.js')
+        tapir ??= new Scanner({formats})
+      }
+      results = (await tapir.scan(image,{stopAfterFirst:true})).barcodes
+    }
+    const result = results[0]
+    const ms = Math.round(performance.now()-begin)
+    const type = result && (({EAN13:'EAN-13',DataMatrix:'Data Matrix'})[result.format] || 'QR')
+    return {name,ms,type,text:result?.text}
+  } catch(error){
+    console.warn(name,error)
+    return {name,error:true}
+  }
+}
+
+async function scan(image,id){
+  const runs = [await decode(mode==='TapirScan'?'TapirScan':'ZXing',image)]
   if(id!==session) return true
-  if(!result) return false
-  const type = ({EAN13:'EAN-13',DataMatrix:'Data Matrix'})[result.format] || 'QR'
-  const record = {type,text:result.text}
-  stop('Код распознан')
-  records = [record,...records.filter(r=>r.type!==type || r.text!==record.text)].slice(0,20)
+  if(mode==='Сравнить' || (mode==='Авто' && !runs[0].type)){
+    runs.push(await decode('TapirScan',image))
+  }
+  if(id!==session) return true
+  const report = runs.map(r=>r.name+' · '+(r.error?'недоступен':(r.type || 'не найдено')+' · '+r.ms+' мс')).join('\n')
+  const hits = runs.filter(r=>r.type)
+  if(!hits.length){
+    statusLine.textContent = report
+    if(runs.every(r=>r.error)){ stop(report); return true }
+    return false
+  }
+  const different = hits.length===2 && (hits[0].text!==hits[1].text || hits[0].type!==hits[1].type)
+  stop(different?'Найдены разные коды':'Код распознан')
+  const found = different ? hits : hits.slice(0,1)
+  for(const {type,text} of found){
+    records = [{type,text},...records.filter(r=>r.type!==type || r.text!==text)].slice(0,20)
+  }
   save()
-  show(record)
+  show(hits[0],report+(different?'\nВторой код сохранён в истории. Откройте его для проверки.':''))
   return true
 }
 function stop(message='Поместите код с упаковки в рамку'){
@@ -118,7 +162,19 @@ file.onchange=async()=>{
   const id=++session
   statusLine.textContent='Распознаём…'
   try {
-    if(!await scan(image,id)) stop('Код не найден. Попробуйте снять ближе и без бликов.')
+    const img = new Image()
+    const url = URL.createObjectURL(image)
+    try {
+      img.src=url
+      await img.decode()
+      if(id!==session) return
+      const scale=Math.min(1,3200/Math.max(img.naturalWidth,img.naturalHeight))
+      canvas.width=Math.round(img.naturalWidth*scale)
+      canvas.height=Math.round(img.naturalHeight*scale)
+      context.drawImage(img,0,0,canvas.width,canvas.height)
+      const pixels=context.getImageData(0,0,canvas.width,canvas.height)
+      if(!await scan(pixels,id)) stop(statusLine.textContent)
+    } finally { URL.revokeObjectURL(url) }
   } catch { if(id===session) stop('Не удалось прочитать фото. Попробуйте JPEG или PNG.') }
 }
 document.onvisibilitychange=()=>{if(document.hidden && active) stop()}

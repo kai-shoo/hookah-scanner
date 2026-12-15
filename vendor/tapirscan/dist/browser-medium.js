@@ -1,0 +1,11 @@
+// tapirscan/browser/medium: tapirscan/browser with only the medium WASM bundled.
+import { BrowserScanner, oneShot } from "./browser-scanner.js";
+export * from "./browser-types.js";
+/** tapirscan/browser's Scanner in medium mode; bundlers emit only its WASM file. */
+export class Scanner extends BrowserScanner {
+    constructor(options = {}) {
+        super(options, () => new Worker(new URL("./browser-worker-medium.js", import.meta.url), { type: "module" }), "medium");
+    }
+}
+/** Scan or inspect one image with a temporary scanner. Reuse a Scanner for several images. */
+export const { scan, inspect } = oneShot(Scanner);
