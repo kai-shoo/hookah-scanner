@@ -4,7 +4,7 @@ body{margin:0;background:#101314;color:#f6f7f5;font:16px system-ui,sans-serif}
 main{max-width:510px;margin:auto;padding:20px 20px 36px}
 header,footer,button{display:flex;align-items:center;gap:10px}
 header{font-weight:750;font-size:20px;letter-spacing:-.7px}
-header svg,#clear{color:var(--lime)}
+header svg{color:var(--lime)}
 small{margin-left:auto;letter-spacing:1px;color:var(--lime);font:600 11px monospace;border:1px solid #48593a;border-radius:20px;padding:5px 10px}
 h1{font-size:clamp(28px,5vh,36px);letter-spacing:-1.3px;margin:4vh 0 4px}
 p{margin:0;color:var(--grey);font-size:14px}
@@ -19,7 +19,7 @@ button svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.8}
 #start,#copy{background:var(--lime);color:#15200f}
 footer{justify-content:space-between;margin-top:28px}
 h2{font-size:20px;letter-spacing:-.5px;margin:0}
-#clear{width:auto;background:none;font-size:14px;margin:0;min-height:36px}
+#clear{color:#ff8585;width:auto;background:none;font-size:14px;margin:0;min-height:36px}
 #items p{padding:16px 0}
 #items button{padding:14px;font-size:14px;text-align:left}
 #items span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;color:#c2cbcc;font:14px monospace}
