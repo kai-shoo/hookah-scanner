@@ -1,0 +1,50 @@
+const {test, expect} = require('@playwright/test')
+test.use({serviceWorkers:'block'})
+test.beforeEach(async({page})=>{
+  await page.route('https://telegram.org/**',r=>r.abort())
+  await page.addInitScript(()=>{
+    window.Telegram={WebApp:{platform:'ios',BackButton:{onClick(handler){window.backFromTG=handler}}}}
+  })
+})
+const button=(root,name)=>root.getByRole('button',{name,exact:true})
+const route='/#flavor/cherry-tonic'
+test('the native back button and Escape keep an in-memory draft until it is discarded or saved',async({page})=>{
+  await page.goto(route)
+  const sheet=page.locator('#sheet')
+  await button(page,'Оценить').click()
+  await page.getByRole('radio',{name:'3 из 5',exact:true}).check()
+  await button(sheet,'Мята').click()
+  await page.getByLabel('Своя нота').fill('Лён')
+  await page.getByLabel('Личная заметка').fill('Допишу позже…')
+  for(const close of [()=>page.evaluate(()=>window.backFromTG()),()=>page.keyboard.press('Escape')]){
+    await close()
+    await expect(sheet).toBeHidden()
+    expect(await page.evaluate(()=>JSON.stringify(localStorage))).not.toContain('Допишу')
+    await button(page,'Оценить').click()
+    await expect(page.getByLabel('Личная заметка')).toHaveValue('Допишу позже…')
+    await expect(page.getByRole('radio',{name:'3 из 5',exact:true})).toBeChecked()
+    await expect(button(sheet,'Мята')).toHaveAttribute('aria-pressed','true')
+    await expect(page.getByLabel('Своя нота')).toHaveValue('Лён')
+  }
+  await button(sheet,'Отмена').click()
+  await button(page,'Оценить').click()
+  await expect(page.getByLabel('Личная заметка')).toHaveValue('')
+  await page.getByLabel('Личная заметка').fill('Закончил')
+  await button(sheet,'Сохранить').click()
+  await expect(page.getByText('Закончил',{exact:true})).toBeVisible()
+  await button(page,'Изменить').click()
+  await expect(sheet.getByText(/Черновик восстановлен/)).toHaveCount(0)
+})
+
+test('back restores the focused flavor and list offset after keyboard navigation',async({page})=>{
+  await page.goto('/#catalog')
+  const target=page.getByRole('link',{name:'LOOM · Midnight Grape'})
+  await target.focus()
+  await target.evaluate(link=>link.scrollIntoView({block:'center',behavior:'instant'}))
+  const top=await page.evaluate(()=>scrollY)
+  expect(top).toBeGreaterThan(100)
+  await page.keyboard.press('Enter')
+  await button(page,'Назад').click()
+  await expect(target).toBeFocused()
+  expect(await page.evaluate(()=>scrollY)).toBeCloseTo(top,0)
+})

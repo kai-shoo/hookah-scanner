@@ -3,7 +3,7 @@ const QRCode = require('qrcode')
 
 test.beforeEach(async ({ page }) => {
   await page.route('https://telegram.org/**', route => route.fulfill({ body: '' }))
-  await page.goto('/')
+  await page.goto('/scanner.html')
 })
 
 test('warm-up leaves the history empty', async ({ page }) => {

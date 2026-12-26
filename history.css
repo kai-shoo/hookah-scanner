@@ -1,0 +1,46 @@
+#history-setting{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  min-height:44px;
+  font-size:14px;
+  cursor:pointer
+}
+#history-saving{width:18px;height:18px;margin:0;accent-color:var(--lime);cursor:pointer}
+#history-controls:not([hidden]),#history-notice:not([hidden]){
+  display:grid;
+  grid-template-columns:minmax(0,1fr) auto;
+  align-items:center;
+  gap:4px 8px;
+  margin-top:10px
+}
+#history-search,#history-format{
+  min-width:0;
+  width:100%;
+  height:44px;
+  padding:0 10px;
+  color:inherit;
+  font:inherit;
+  background:#191e1e;
+  border:1px solid #404948;
+  border-radius:12px
+}
+#history-format{font-size:14px}
+#history-search::placeholder{color:var(--grey);font-size:14px}
+#history-tools button,#clear{
+  min-height:44px;
+  width:auto;
+  margin:0;
+  color:var(--lime);
+  font-size:14px;
+  background:transparent
+}
+#history-notice{background:#242f21;border-radius:14px;padding:2px 10px}
+#history-message{color:#e2f5d2}
+#history-tools [role=alert]:not(:empty){margin-top:8px;color:#ffd69e}
+#history-tools :focus-visible,#clear:focus-visible,#items button:focus-visible{
+  outline:2px solid var(--lime);
+  outline-offset:2px
+}
+#items button{overflow-wrap:anywhere}
+#items span{min-width:0}

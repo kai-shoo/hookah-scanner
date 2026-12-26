@@ -1,0 +1,108 @@
+.pyramid-picker .pick-lead{margin:10px 0 24px;color:var(--muted)}
+.pyramid-picker .pick-builder{display:grid;grid-template-columns:minmax(365px,33%) minmax(0,1fr);gap:clamp(20px,3vw,42px)}
+.pyramid-picker .pick-stages{display:grid;align-content:start;gap:10px}
+.pyramid-picker .pick-row,.pyramid-picker [data-pick-stage],.pyramid-picker bdi,.pyramid-picker .pick-search,.pyramid-picker [data-pick-note]{display:flex;align-items:center}
+.pyramid-picker .pick-row{position:relative}
+.pyramid-picker [data-pick-stage]{
+  min-height:76px;width:100%;padding:12px 16px;gap:14px;
+  background:white;border:1px solid var(--line);border-radius:20px;
+  font-size:1rem;font-weight:630;line-height:1.28;letter-spacing:-.025em;
+}
+.pyramid-picker [data-pick-stage] .level{transform:none;flex:none}
+.pyramid-picker [data-pick-stage][aria-pressed=true]{border-color:#d94a3b;background:#ffebe5}
+.pyramid-picker [data-pick-stage][aria-pressed=true]>svg{color:var(--red)}
+.pyramid-picker bdi{margin-left:auto;gap:6px;min-width:0;color:var(--muted);font-size:.875rem;letter-spacing:-.014em;font-weight:460;overflow-wrap:anywhere}
+.pyramid-picker .picked{padding-right:48px}
+.pyramid-picker .picked bdi{color:var(--ink);font-weight:600}
+.pyramid-picker .picked>svg{display:none}
+.pyramid-picker [data-unpick]{
+  position:absolute;right:3px;display:grid;place-items:center;
+  height:44px;width:44px;border-radius:50%;color:#5d575d;
+}
+.pyramid-picker .pick-builder .cutout{flex:none;filter:none;width:32px}
+.pyramid-picker .pick-search{
+  gap:10px;padding-inline:16px;min-height:48px;
+  color:var(--muted);background:white;border:1px solid var(--line);border-radius:26px;
+}
+.pyramid-picker .pick-search:focus-within{box-shadow:0 0 0 2px var(--red)}
+.pyramid-picker input{flex:1;min-height:42px;width:100%;background:none;color:var(--ink);outline:0}
+.pyramid-picker input::placeholder{color:var(--muted);opacity:1}
+.pyramid-picker .pick-caption{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;
+  gap:4px 12px;color:var(--muted);font-size:.85rem;margin:14px 0 9px;
+}
+.pyramid-picker .pick-caption [role=status]{font-weight:630;letter-spacing:-.02em;color:var(--ink)}
+.pyramid-picker #pick-notes{
+  display:flex;align-content:start;flex-wrap:wrap;gap:8px;
+  overflow:auto;scrollbar-width:thin;padding:6px;margin:-6px;
+  max-height:172px;
+  /* The local layers cover each shadow at the corresponding end of the list. */
+  background:linear-gradient(var(--paper) 50%,transparent) top,linear-gradient(transparent,var(--paper) 50%) bottom,
+    radial-gradient(ellipse at top,#30222020,transparent 70%) top,radial-gradient(ellipse at bottom,#30222020,transparent 70%) bottom;
+  background-repeat:no-repeat;background-size:100% 30px,100% 30px,100% 12px,100% 12px;
+  background-attachment:local,local,scroll,scroll;
+}
+.pyramid-picker [data-pick-note]{
+  gap:7px;min-height:48px;max-width:100%;padding:6px 12px 6px 8px;
+  line-height:1.25;border:1px solid var(--line);border-radius:30px;background:white;
+}
+.pyramid-picker [data-pick-note] bdi{color:inherit;font-weight:560;font-size:.94rem}
+.pyramid-picker [data-pick-note] small{font-size:.8rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.pyramid-picker [data-pick-note].pick-zero{background:transparent;color:var(--muted);border-style:dashed;border-color:#c7c1bc}
+.pyramid-picker [data-pick-note][aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:white}
+.pyramid-picker [data-pick-note][aria-pressed=true] small{color:white}
+.pyramid-picker #pick-notes p{color:var(--muted);font-size:.94rem}
+.pyramid-picker .section-head{min-height:38px;margin-top:30px;flex-wrap:wrap}
+.pyramid-picker .pick-message{max-width:55ch;color:var(--muted)}
+@media(hover:hover){
+  .pyramid-picker :is([data-pick-note],[data-pick-stage])[aria-pressed=false]:hover{border-color:#aaa49d;background:#fffcfa;color:var(--ink)}
+  .pyramid-picker [data-unpick]:hover{color:var(--red);background:#00000008}
+}
+@media(max-width:980px){
+  .pyramid-picker .pick-builder{grid-template-columns:minmax(0,1fr)}
+  .pyramid-picker .pick-stages{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .pyramid-picker [data-pick-stage]{display:grid;grid-template-columns:36px minmax(0,1fr);gap:4px 12px;padding:12px;min-height:80px;height:100%}
+  .pyramid-picker [data-pick-stage] .level{grid-row:span 2}
+  .pyramid-picker [data-pick-stage]>svg{display:none}
+  .pyramid-picker [data-pick-stage] bdi{margin:0}
+  .pyramid-picker .picked{padding-right:42px}
+  .pyramid-picker .pick-row .cutout{width:24px}
+}
+@media(max-width:760px){
+  .pyramid-picker h1{font-size:clamp(1.55rem,7.4vw,1.93rem)}
+  .pyramid-picker .pick-lead{margin:7px 0 16px;font-size:.89rem}
+  .pyramid-picker .pick-builder{gap:15px}
+  .pyramid-picker .pick-stages{gap:6px}
+  .pyramid-picker .pick-search{min-height:44px}
+  .pyramid-picker .pick-caption{margin:10px 0 8px;font-size:.78rem}
+  .pyramid-picker #pick-notes{gap:6px;max-height:156px}
+  .pyramid-picker [data-pick-note]{min-height:44px;gap:6px;padding:5px 11px 5px 7px}
+  .pyramid-picker [data-pick-note] bdi{font-size:.86rem}
+  .pyramid-picker .pick-builder .cutout{width:28px}
+  .pyramid-picker .section-head{margin:18px 0 11px}
+  .pyramid-picker .pick-reset{font-size:.86rem}
+}
+@media(max-width:700px){
+  .pyramid-picker .pick-stages{grid-template-columns:minmax(0,1fr)}
+  .pyramid-picker [data-pick-stage]{display:flex;padding:7px 12px;gap:10px;border-radius:15px;min-height:50px;font-size:.94rem}
+  .pyramid-picker [data-pick-stage] bdi{margin-left:auto;font-size:.83rem}
+  .pyramid-picker [data-pick-stage]>svg{display:block;transform:rotate(90deg)}
+  .pyramid-picker [data-pick-stage] .level{gap:2px}
+  .pyramid-picker [data-pick-stage] .level i{height:5px}
+  .pyramid-picker .picked{padding-right:43px}
+  .pyramid-picker .picked>svg{display:none}
+}
+@media(max-width:360px){
+  .pyramid-picker [data-pick-stage]{gap:7px;padding-left:9px;font-size:.87rem}
+  .pyramid-picker [data-pick-stage] .level{zoom:.8}
+  .pyramid-picker .pick-row bdi :is(.cutout,svg){display:none}
+  .pyramid-picker .pick-caption{font-size:.74rem;letter-spacing:-.015em}
+  .pyramid-picker .section-head h2{font-size:1.15rem}
+}
+@media(max-width:700px) and (max-height:650px){
+  .pyramid-picker .detail-tools{margin-bottom:5px}
+  .pyramid-picker .pick-lead{margin-bottom:10px}
+  .pyramid-picker [data-pick-stage]{min-height:44px}
+  .pyramid-picker .pick-builder{gap:10px}
+  .pyramid-picker .pick-caption{margin-top:7px}
+}
