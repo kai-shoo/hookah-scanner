@@ -1,0 +1,51 @@
+{
+  "shell": [
+    "index.html", "manifest.webmanifest", "atlas/files.json",
+    "atlas/mark.svg", "atlas/icon-192.png", "atlas/icon-512.png",
+    "atlas/onest-latin.woff2", "atlas/onest-cyrillic.woff2",
+    "atlas/cherry.webp", "atlas/notes.webp", "atlas/rare.webp",
+    "atlas/tins.webp", "atlas/tins2.webp", "atlas/aromas.webp",
+    "atlas/herbs.webp", "atlas/nuance.webp", "atlas/berries.webp",
+    "atlas/compare.css", "atlas/compare.mjs",
+    "atlas/recent.css", "atlas/recent.mjs",
+    "atlas/journal.mjs", "atlas/logbook.mjs", "atlas/logbook.css",
+    "atlas/picker.mjs", "atlas/picker.css",
+    "atlas/brands.mjs", "atlas/brands.css",
+    "atlas/preferences.mjs", "atlas/choices.mjs", "atlas/choices.css",
+    "atlas/intensity.mjs", "atlas/intensity.css",
+    "atlas/availability.mjs", "atlas/availability.css",
+    "atlas/notes.css", "atlas/notes.mjs", "atlas/catalog-store.mjs",
+    "atlas/main.css", "atlas/reviews.css", "atlas/app.mjs", "atlas/panels.mjs", "atlas/ui.mjs", "atlas/taste.mjs",
+    "atlas/samples.mjs", "atlas/reviews.mjs", "atlas/platform.mjs", "atlas/transfer.mjs"
+  ],
+  "scanner": [
+    "scanner.html", "atlas/reader.js", "style.css", "app.js",
+    "history.js", "history.css", "camera.js", "camera.css", "codes.js", "codes.css",
+    "products.js", "product-panel.js", "product-panel.css", "pair.js", "pair.css",
+    "series.js", "series.css", "crop.js", "crop.css", "photos.js", "photos.css"
+  ],
+  "other": ["sw.js", "atlas/Onest-OFL.txt"],
+  "vendor": [
+    "vendor/tapirscan/dist/browser-medium.js",
+    "vendor/tapirscan/dist/browser-scanner.js",
+    "vendor/tapirscan/dist/browser-types.js",
+    "vendor/tapirscan/dist/browser-worker-core.js",
+    "vendor/tapirscan/dist/browser-worker-medium.js",
+    "vendor/tapirscan/dist/browser-worker.js",
+    "vendor/tapirscan/dist/browser.js",
+    "vendor/tapirscan/dist/freeze.js",
+    "vendor/tapirscan/dist/handover.js",
+    "vendor/tapirscan/dist/index.js",
+    "vendor/tapirscan/dist/layout.js",
+    "vendor/tapirscan/dist/multiformat/format-registry.js",
+    "vendor/tapirscan/dist/multiformat/formats.js",
+    "vendor/tapirscan/dist/row-scan.js",
+    "vendor/tapirscan/dist/rust-session.js",
+    "vendor/tapirscan/dist/support.js",
+    "vendor/tapirscan/wasm/experimental-turbo8.wasm",
+    "vendor/tapirscan/wasm/medium.wasm",
+    "vendor/tapirscan/wasm/very-high.wasm",
+    "vendor/zxing.js",
+    "vendor/zxing_reader.wasm"
+  ]
+}

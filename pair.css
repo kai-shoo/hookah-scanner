@@ -1,0 +1,27 @@
+.pair-panel,.pair-result{
+  margin:12px 0;
+  padding:12px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:#191e1e;
+  font-size:14px;
+  line-height:1.45;
+  overflow-wrap:anywhere
+}
+.pair-result{flex:1 1 100%;min-width:0}
+.pair-panel[hidden],.pair-result[hidden],.pair-button[hidden]{display:none}
+.pair-number{margin:0;font:14px/1.6 monospace;user-select:text}
+.pair-title{display:block;margin-bottom:4px}
+.pair-match,.pair-panel .pair-number{color:var(--lime)}
+.pair-different{color:#ffafa3}
+.pair-unknown{color:#ffda99}
+.pair-hint{margin:8px 0 0;color:var(--grey)}
+.pair-panel .pair-button,.pair-result .pair-button{
+  min-height:44px;
+  margin:8px 0 0;
+  padding:6px;
+  border-radius:12px;
+  font-size:14px
+}
+.pair-status:empty + .pair-button{margin-top:0;color:var(--lime)}
+.pair-button:focus-visible{outline:2px solid var(--lime);outline-offset:2px}

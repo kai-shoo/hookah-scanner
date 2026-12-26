@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#faf9f6">
+  <!-- Optional public bot username, only after configuring this site as its Main Mini App. -->
+  <meta name="telegram-main-app" content="HookahScanTestBot">
+  <meta name="description" content="Слой — атлас вкусов кальянных табаков. Аккорды, пирамида вкуса и личная коллекция. Для совершеннолетних.">
+  <title>Слой — атлас вкусов</title>
+  <link rel="icon" href="atlas/mark.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="atlas/icon-192.png">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="preload" href="atlas/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="atlas/main.css">
+  <link rel="stylesheet" href="atlas/compare.css">
+  <link rel="stylesheet" href="atlas/recent.css">
+  <link rel="stylesheet" href="atlas/notes.css">
+  <link rel="stylesheet" href="atlas/logbook.css">
+  <link rel="stylesheet" href="atlas/picker.css">
+  <link rel="stylesheet" href="atlas/brands.css">
+  <link rel="stylesheet" href="atlas/choices.css">
+  <link rel="stylesheet" href="atlas/intensity.css">
+  <link rel="stylesheet" href="atlas/availability.css">
+  <link rel="stylesheet" href="atlas/reviews.css">
+  <script src="https://telegram.org/js/telegram-web-app.js" async></script>
+  <script type="module" src="atlas/app.mjs"></script>
+</head>
+<body>
+  <a class="skip" href="#content">Перейти к содержимому</a>
+  <header id="top"></header>
+  <div id="notice" role="status" hidden></div>
+  <main id="content" class="wrap" tabindex="-1">
+    <div class="loading" role="status"><img src="atlas/mark.svg" width="46" height="46" alt="">Открываем атлас…</div>
+  </main>
+  <nav id="tabs" aria-label="Разделы"></nav>
+  <footer id="bottom" class="wrap"></footer>
+  <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <noscript>Для просмотра каталога и личной полки включите JavaScript в браузере.</noscript>
+</body>
+</html>
