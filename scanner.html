@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#111415">
 <title>Hookah Scan</title>
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 <link rel="stylesheet" href="product-panel.css?v=1">
 <link rel="stylesheet" href="pair.css?v=1">
 <link rel="stylesheet" href="history.css?v=4">
@@ -16,7 +16,7 @@
 <script src="https://telegram.org/js/telegram-web-app.js" async></script>
 <script defer src="vendor/zxing.js"></script>
 <script defer src="history.js?v=4"></script>
-<script defer src="camera.js?v=4"></script>
+<script defer src="camera.js?v=5"></script>
 <script defer src="codes.js?v=5"></script>
 <script defer src="products.js?v=1"></script>
 <script defer src="product-panel.js?v=1"></script>
@@ -24,7 +24,7 @@
 <script defer src="series.js?v=5"></script>
 <script defer src="photos.js?v=5"></script>
 <script defer src="crop.js?v=1"></script>
-<script defer src="app.js?v=9"></script>
+<script defer src="app.js?v=10"></script>
 <script defer src="atlas/reader.js"></script>
 <main>
 <header>
@@ -72,7 +72,10 @@
   </div>
   <div id="pair-tools" role="region" aria-label="Сверка GTIN" tabindex="-1" hidden></div>
   <button id="retry-crop" hidden>Выделить область</button>
-  <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8Q3 6 5 6H8L10 3H14L16 6H19Q21 6 21 8V18Q21 20 19 20H5Q3 20 3 18Z"/><circle cx="12" cy="13" r="4"/></svg><span>Включить камеру</span></button>
+  <div class="camera-actions">
+    <button id="camera-pause" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14" stroke-width="4" stroke-linecap="round"/></svg>Пауза</button>
+    <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8Q3 6 5 6H8L10 3H14L16 6H19Q21 6 21 8V18Q21 20 19 20H5Q3 20 3 18Z"/><circle cx="12" cy="13" r="4"/></svg><span>Включить камеру</span></button>
+  </div>
   <div class="photo-actions">
     <button id="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M4 19L10 13L13 16L17 12L21 16"/></svg><span>Выбрать фото<span class="photo-hint">Можно несколько</span></span></button>
     <button id="crop-photo" aria-label="Выделить область на новом фото" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v16h16M2 6h16v16"/></svg>Выделить область</button>

@@ -58,6 +58,10 @@ main:not(:has(#lookup)) .scan-feedback:has(.series-summary[hidden]) #status{text
 #series-tools .series-root{margin:0}
 #status{text-align:center;margin:8px 0;white-space:pre-line;overflow-wrap:anywhere;color:#c2cbcc}
 #start{min-height:56px}
+.camera-actions{display:flex;gap:8px}
+.in-atlas #camera-pause{background:var(--lime);color:#2d1719;font-weight:700}
+.in-atlas #camera-pause:not([hidden])+#start{width:auto;padding:0 15px;background:#433c40;color:white}
+#camera-pause:not([hidden])+#start svg{display:none}
 #start,#copy{background:var(--lime);color:#15200f;font-weight:700}
 .photo-actions{display:flex;gap:8px}
 #crop-photo{width:36%;flex:none;gap:4px;padding:4px;font-size:13px;line-height:1.2}

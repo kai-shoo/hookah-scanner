@@ -15,7 +15,7 @@ const files = [
   'atlas/herbs.webp','atlas/nuance.webp','atlas/berries.webp',
   'atlas/main.css','atlas/reviews.css','atlas/transfer.mjs',
   'atlas/compare.css','atlas/compare.mjs',
-  'atlas/mixes.css','atlas/mixes.mjs','atlas/mix-view.mjs','atlas/mix-model.mjs',
+  'atlas/mixes.css','atlas/mixes.mjs','atlas/mix-view.mjs','atlas/mix-model.mjs','atlas/mix-adapt.mjs',
   'atlas/mix-book.mjs','atlas/mix-editor.mjs','atlas/mix-panels.mjs','atlas/mix-links.mjs','atlas/mix-transfer.mjs',
   'atlas/recent.css','atlas/recent.mjs',
   'atlas/journal.mjs','atlas/logbook.mjs','atlas/logbook.css',
@@ -25,7 +25,7 @@ const files = [
   'atlas/intensity.mjs','atlas/intensity.css',
   'atlas/availability.mjs','atlas/availability.css',
   'atlas/notes.css','atlas/notes.mjs','atlas/catalog-store.mjs',
-  'atlas/app.mjs','atlas/panels.mjs','atlas/ui.mjs','atlas/reviews.mjs','atlas/samples.mjs','atlas/taste.mjs','atlas/platform.mjs','atlas/reader.js',
+  'atlas/app.mjs','atlas/panels.mjs','atlas/ui.mjs','atlas/reviews.mjs','atlas/samples.mjs','atlas/taste.mjs','atlas/platform.mjs','atlas/reader.js','atlas/camera-session.mjs',
   'vendor/lib dir/module.wasm'
 ]
 

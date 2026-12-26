@@ -6,6 +6,7 @@ import {decodeMix,encodeMix} from './mix-links.mjs'
 import {mixBanner,mixArt,mixBar,mixCard,mixRows,describeMix,flavorMatches} from './mix-view.mjs'
 import {savePanel,confirmMix,transferMixes} from './mix-panels.mjs'
 import {mixEditor} from './mix-editor.mjs'
+import {connectShelf} from './mix-adapt.mjs'
 import {shareMix} from './panels.mjs'
 
 const mine='#mixes/mine'
@@ -27,7 +28,11 @@ export function createMixes({flavors,ideas,source,shelf,platform,go,inform,onExt
     return book.persistent()?'':'<p class="mix-warning" role="status">Изменения могут исчезнуть при закрытии вкладки. Хранилище недоступно.</p>'
   }
   function start(next){
-    const replace=()=>{ draft=next;go(compose) }
+    const replace=()=>{
+      if(!next.original && next.parts.length>=2) next.original=next.parts
+      draft=next
+      go(compose)
+    }
     if(!draft?.parts.length) return replace()
     confirmMix({title:'Есть черновик',explain:'Если начать заново, текущий состав будет потерян.',
       action:'Начать заново',cancel:'Продолжить',onAccept:replace,onCancel:()=>go(compose)})
@@ -176,6 +181,7 @@ export function createMixes({flavors,ideas,source,shelf,platform,go,inform,onExt
         <div class="mix-composition">${mixBar(parts)}
           ${mixRows(parts,lookup)}
         </div>
+        <div class="mix-shelf" hidden></div>
         <div class="actions">
           <button class="btn primary" data-primary>${icon(personal?'edit':'bookmark',17)} ${personal?'Редактировать':'Сохранить себе'}</button>
           <button class="btn" data-variation>${personal?'Создать копию':'Изменить состав'}</button>
@@ -190,6 +196,9 @@ export function createMixes({flavors,ideas,source,shelf,platform,go,inform,onExt
     const version=()=>({title:idea?title:'',parts,note:'',rating:0})
     const update=()=>({...mix,base:mix})
     const formDraft=personal?update():version()
+    // Adapting a personal recipe from its detail page always starts a copy.
+    connectShelf(root,{flavors,lookup,shelf,parts:()=>parts,
+      onApply:next=>start({...version(),original:parts,parts:next})})()
     root.querySelector('[data-primary]').onclick=()=>personal?start(update()):save(formDraft)
     root.querySelector('[data-variation]').onclick=()=>start(version())
     root.querySelector('[data-share]').onclick=()=>share(parts)

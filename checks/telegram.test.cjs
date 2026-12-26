@@ -21,7 +21,7 @@ function fixture(t){
     git('-c','user.name=Test','-c','user.email=test@example.org','-c','commit.gpgSign=false','commit','-qm','demo')
     return git('rev-parse','HEAD')
   }
-  const run=out=>spawnSync(process.execPath,[path.join(__dirname,'../scripts/telegram.mjs'),out],{cwd:root,encoding:'utf8'})
+  const run=(out,...flags)=>spawnSync(process.execPath,[path.join(__dirname,'../scripts/telegram.mjs'),out,...flags],{cwd:root,encoding:'utf8'})
   git('init','-q')
   const files={shell:['index.html','atlas/files.json','atlas/mixes.mjs'],scanner:['scanner.html','app.js'],other:['sw.js'],vendor:['vendor/test.wasm']}
   for(const name of Object.values(files).flat()) write(name,name)
@@ -50,6 +50,25 @@ test('the bot release reads the committed demo and leaves local scanner edits an
   assert.deepEqual(fs.readdirSync(out,{recursive:true}).sort(),[...Object.values(files).flat(),'atlas','vendor','vendor/NOTICE','revision.txt','.nojekyll'].sort())
   assert.notEqual(run(out).status,0)
   assert.equal(read('app.js'),'app.js')
+})
+
+test('menu-only Telegram launches keep browser links and never include the bot process or its credentials',t=>{
+  const {dir,write,run,commit}=fixture(t)
+  write('scripts/bot.mjs','not public')
+  write('scripts/telegram-api.mjs','not public')
+  write('.env.local','never')
+  commit()
+  const out=path.join(dir,'menu')
+  const result=run(out,'--web-links')
+  assert.equal(result.status,0,result.stderr)
+  const html=fs.readFileSync(path.join(out,'index.html'),'utf8')
+  assert.match(html,/<meta name="telegram-main-app" content="">/)
+  assert.match(html,/<meta name="telegram-menu-bot" content="HookahScanTestBot">/)
+  assert(!fs.existsSync(path.join(out,'scripts')))
+  assert(!fs.existsSync(path.join(out,'.env.local')))
+  const wrong=path.join(dir,'wrong')
+  assert.notEqual(run(wrong,'--unknown').status,0)
+  assert(!fs.existsSync(wrong))
 })
 
 test('incomplete or private releases fail before writing and cannot reuse a path in the checkout',t=>{

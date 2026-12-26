@@ -55,4 +55,6 @@ test('independent editions on one origin never attach a personal impression to a
   await expect(page.locator('.private-text')).toHaveCount(0)
   await open(page,'/south/',cherry)
   await expect(page.locator('.private-text')).toHaveText('Другой выпуск')
+  // The text can render before the last image or font fetch completes.
+  await context.unrouteAll({behavior:'wait'})
 })

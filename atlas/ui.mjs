@@ -106,6 +106,13 @@ export function header(){
     <form class="search" role="search" autocomplete="off">${icon('search',20)}<input name="search" type="search" aria-label="Поиск по каталогу" placeholder="Вкус, бренд или нота" maxlength="128" enterkeyhint="search"><kbd>/</kbd><button type="button" aria-label="Очистить поиск" data-action="clear-search" hidden>${icon('close',18)}</button></form>
     <a class="scan-link" href="#scan" aria-label="Сканировать упаковку">${icon('scan',21)}<span>Сканировать</span></a>
     <a class="profile-link" data-route="profile" href="#profile" aria-label="Профиль">${icon('person',21)}</a>
+  </div>
+  <div id="camera-session" hidden>
+    <div class="wrap">
+      <span role="status">Камера на паузе <small>до 1 минуты</small></span>
+      <button data-action="resume-camera">${icon('scan',18)} Сканировать ещё</button>
+      <button data-action="end-camera" aria-label="Выключить камеру">Выключить</button>
+    </div>
   </div>`
 }
 export function tabs(){

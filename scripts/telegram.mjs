@@ -10,7 +10,10 @@ const publicAsset=/^(?:atlas\/)?[\w-]+\.(?:js|mjs|css|html|webmanifest|woff2|svg
 const notice=/^vendor\/(?:tapirscan\/)?(?:LICENSE|LICENSE-ZXing-Cpp\.txt|THIRD_PARTY_NOTICES\.md|NOTICE)$/
 
 function prepare(destination){
-  if(!destination || process.argv.length!==3)fail('Usage: node scripts/telegram.mjs <new directory outside checkout>')
+  const webLinks=process.argv[3]==='--web-links'
+  if(!destination || destination.startsWith('--') || process.argv.length!==(webLinks?4:3)){
+    fail('Usage: node scripts/telegram.mjs <new directory outside checkout> [--web-links]')
+  }
   if(git('rev-parse','--show-prefix').toString().trim())fail('Run from the root of the repository.')
   const root=fs.realpathSync('.')
   const target=path.resolve(destination)
@@ -42,7 +45,11 @@ function prepare(destination){
   const marker='<meta name="telegram-main-app" content="">'
   const html=output.get('index.html').toString()
   if(html.split(marker).length!==2 || /name="atlas-source"/.test(html))fail('Expected the demo HTML with one unconfigured bot.')
-  output.set('index.html',html.replace(marker,'<meta name="telegram-main-app" content="HookahScanTestBot">'))
+  // A chat button can launch the Web App without a Main Mini App. In this
+  // case startapp links lead to an empty chat, so keep share links on HTTPS.
+  const settings=webLinks ? marker+'\n  <meta name="telegram-menu-bot" content="HookahScanTestBot">' :
+    '<meta name="telegram-main-app" content="HookahScanTestBot">'
+  output.set('index.html',html.replace(marker,settings))
   output.set('.nojekyll','')
   output.set('revision.txt',revision+'\n')
 

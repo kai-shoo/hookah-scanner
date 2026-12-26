@@ -298,8 +298,8 @@ async function recognize(image,{id,startedAt,stream,batch}){
   return {hits,different,report:report+'\n'+timing+(different?'\nРезультаты различаются. Проверьте код.':'')}
 }
 
-function present({hits,different,report}){
-  stop(different?'Найдены разные коды':'Код распознан')
+function present({hits,different,report},fromCamera=false){
+  stop(different?'Найдены разные коды':'Код распознан',fromCamera && !different)
   scanHistory.add(hits)
   show(hits[0],report)
 }
@@ -317,7 +317,7 @@ function handleFrame(result){
     if(++misses===8) setStatus('Поднесите код ближе и проверьте освещение')
     return
   }
-  if(!series?.enabled()) return present(result)
+  if(!series?.enabled()) return present(result,true)
   cameraHint()
   if(result.different){
     stop('Найдены разные коды. Серия приостановлена.')
@@ -342,7 +342,8 @@ function hintDrop(show){
   statusLine.textContent=show?'Отпустите фото для сканирования':scanStatus
 }
 
-function stop(message='Поместите код с упаковки в рамку'){
+const pauseButton=$('#camera-pause')
+function stop(message='Поместите код с упаковки в рамку',pause=false){
   hintDrop(false)
   session++
   clearTimeout(frameTimer)
@@ -350,7 +351,8 @@ function stop(message='Поместите код с упаковки в рамк
   retryAfter.clear()
   active=false
   statusLine.style.minHeight=''
-  camera.stop()
+  const paused=camera.stop(pause)
+  if(pauseButton) pauseButton.hidden=true
   series?.resetLatch()
   photos?.cancel()
   cancelDecode?.()
@@ -361,6 +363,11 @@ function stop(message='Поместите код с упаковки в рамк
   if(retryCrop) retryCrop.hidden=true
   setStatus(message)
   $('#start span').textContent='Включить камеру'
+  return paused
+}
+if(pauseButton) pauseButton.onclick=()=>{
+  if(!stop('Готово к следующему сканированию',true)) setStatus('Камера выключена')
+  start.focus({preventScroll:true})
 }
 // Camera switching replaces srcObject without starting a new app session.
 video.addEventListener('emptied',()=>{
@@ -391,6 +398,7 @@ async function frame(id,previous,startedAt){
 }
 start.onclick=async()=>{
   if(active) return stop()
+  if(dialog.open) dialog.close()
   stop('Подключаем камеру…')
   const id=session
   active=true
@@ -398,6 +406,10 @@ start.onclick=async()=>{
   $('#start span').textContent='Остановить камеру'
   try {
     if(!await camera.start() || id!==session) return
+    if(pauseButton && window.frameElement?.cameraSession){
+      $('#start span').textContent='Выключить'
+      pauseButton.hidden=false
+    }
     cameraHint()
     frame(id)
   } catch(error){ if(id===session) stop(error.message) }

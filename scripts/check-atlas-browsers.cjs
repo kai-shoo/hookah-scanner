@@ -97,7 +97,15 @@ async function mixes(page,base,offline){
   await page.goto(base+'#mixes')
   await heading(page,'Миксы')
   await page.locator('.mix-card').first().click()
-  await button(page,'Изменить состав').click()
+  await button(page,'Подобрать замену').click()
+  await page.getByRole('combobox',{name:'Что заменить'}).selectOption({index:1})
+  await page.locator('[data-pick="pink-grapefruit"]').click()
+  const delta=page.locator('.mix-delta').first()
+  assert.deepEqual(await delta.locator('span:not(.mix-track),b').allTextContents(),['Холодок','59','28'])
+  await button(page,'Применить замену').click()
+  await button(page,'Сравнить с исходным').click()
+  await button(page,'Вернуть исходный состав').click()
+  assert.deepEqual(await page.locator('.mix-parts strong').allTextContents(),['Cherry Tonic','Lime Ice'])
   await button(page,'Заменить Lime Ice').click()
   const dialog=page.getByRole('dialog',{name:'Заменить вкус'})
   await button(dialog,'Контраст').click()
@@ -128,6 +136,44 @@ async function scan(page,text){
   for(const engine of ['Medium','ZXing','Very High','Turbo 8']) assert(report.includes(engine+' · QR'),text+'\n'+report)
 }
 
+async function checkCamera(page,scanner,frame){
+  // Never open a hardware camera. The outer window must own the stream
+  // because the next page removes the reader frame.
+  await page.addInitScript(()=>{
+    if(window!==top) navigator.mediaDevices.getUserMedia=async()=>{throw Error('Unexpected camera request in frame')}
+  })
+  await page.evaluate(()=>{
+    window.cameraRequests=0
+    navigator.mediaDevices.getUserMedia=async()=>{
+      window.cameraRequests++
+      const canvas=document.createElement('canvas')
+      const ctx=canvas.getContext('2d')
+      const stream=canvas.captureStream(10)
+      const [track]=stream.getVideoTracks()
+      window.videoTrack=track
+      function draw(){
+        if(track.readyState!=='live') return
+        ctx.fillStyle='white'
+        ctx.fillRect(0,0,canvas.width,canvas.height)
+        requestAnimationFrame(draw)
+      }
+      draw()
+      return stream
+    }
+  })
+  await scanner.click()
+  await button(frame,'Включить камеру').click()
+  await button(frame,'Пауза').click()
+  const state=()=>page.evaluate(()=>[window.cameraRequests,window.videoTrack.readyState,window.videoTrack.enabled])
+  assert.deepEqual(await state(),[1,'live',false])
+  await page.locator('.brand').click()
+  await button(page,'Сканировать ещё').click()
+  await button(frame,'Пауза').waitFor()
+  assert.deepEqual(await state(),[1,'live',true])
+  await frame.locator('#start').click()
+  assert.deepEqual((await state()).slice(0,2),[1,'ended'])
+}
+
 async function check(context,base,offline){
   const mode = offline ? 'offline' : 'online'
   const page = await context.newPage()
@@ -143,11 +189,12 @@ async function check(context,base,offline){
   await journal(page,offline)
   console.log(mode+' home, include/exclude filters, card, rating and shelf note after reload passed')
   await mixes(page,base,offline)
-  console.log(mode+' mix, contrast, personal note and collection after reload passed')
+  console.log(mode+' shelf substitution, profile comparison, restore, contrast, private mix and reload passed')
 
   const scanner = page.getByRole('link',{name:/^(Сканер|Сканировать упаковку)$/})
-  await scanner.click()
   const frame = page.frameLocator('iframe[title="Сканер упаковки"]')
+  await checkCamera(page,scanner,frame)
+  console.log(mode+' paused and resumed across reader frames with one video request')
   await frame.getByLabel('Номер EAN-13 или GTIN-14').fill('2000000000015')
   await button(frame,'Ввести').click()
   await heading(page,'Cherry Tonic')

@@ -1,8 +1,8 @@
 const {test,before}=require('node:test')
 const assert=require('node:assert/strict')
-let validMix,equalMix,addPart,removePart,setPercent,mixProfile,pairSuggestions
+let validMix,equalMix,addPart,removePart,setPercent,mixProfile,pairSuggestions,shelfAlternatives,accordChanges
 before(async()=>{
-  ({validMix,equalMix,addPart,removePart,setPercent,mixProfile,pairSuggestions}=await import('../atlas/mix-model.mjs'))
+  ({validMix,equalMix,addPart,removePart,setPercent,mixProfile,pairSuggestions,shelfAlternatives,accordChanges}=await import('../atlas/mix-model.mjs'))
 })
 
 const ids=['a','b','c','d','e','f']
@@ -173,5 +173,50 @@ test('contrast uses the strongest new accord at 75 or above and resolves ties in
     assert.deepEqual(pairSuggestions([],all,mode),[])
     assert.deepEqual(pairSuggestions(mix(100),[{id:'a'},cocoa],mode),[])
     assert.deepEqual(pairSuggestions(mix(50,50),all,mode),[])
+  }
+})
+
+test('shelf replacements match only the selected ingredient and explain every visible alternative',()=>{
+  const honey={id:'honey',notes:{heart:['мед']}}
+  const floral={id:'floral',accords:[accord('цветочный',90)]}
+  const mint={id:'mint',notes:{top:['Мята']}}
+  const all=[pear,tea,cocoa,mint,honey,floral,{...tea,id:'hidden',hidden:true},{...tea,id:'off',visible:false},
+    {...tea,id:'inherited'},{...tea,id:'absent'}]
+  const entries={__proto__:{inherited:{}},a:{},b:{},hidden:{},off:{},mint:{want:true},honey:{favorite:true},
+    floral:{tried:true,rating:1},c:{rating:5,body:'секрет',notes:['Мёд']}}
+  const parts=Object.freeze(mix(99,1).map(Object.freeze))
+  assert.deepEqual(shelfAlternatives(parts,1,all,entries),[
+    {flavor:floral,reason:'Общий аккорд «Цветочный»'},
+    {flavor:honey,reason:'Общая нота «Мёд»'},
+    {flavor:cocoa,reason:'Нет общих нот и аккордов'},
+    {flavor:mint,reason:'Нет общих нот и аккордов'}
+  ])
+  for(const index of [-1,0.5,2,'1']) assert.deepEqual(shelfAlternatives(parts,index,all,entries),[])
+  for(const invalid of [null,mix(100),mix(50,49)]) assert.deepEqual(shelfAlternatives(invalid,0,all,entries),[])
+  for(const empty of [null,{}, {a:{},b:{}}]) assert.deepEqual(shelfAlternatives(parts,1,all,empty),[])
+})
+
+test('all shelf matches keep their reasons even beyond the default limit and with ambiguous labels',()=>{
+  const source={...cocoa,notes:{top:['Ореховый']}}
+  const matches=ids.map(id=>({id:'other-'+id,accords:[accord('ОРЕХОВЫЙ',80)]}))
+  const entries=Object.fromEntries(matches.map(f=>[f.id,{}]))
+  assert.deepEqual(shelfAlternatives(equalMix(['a','c']),1,[pear,source,...matches],entries),
+    matches.map(flavor=>({flavor,reason:'Общий аккорд «Ореховый»'})))
+})
+
+test('accord changes compare rounded profiles by normalized name and largest absolute change',()=>{
+  const fruit={id:'d',accords:[accord(' СЛАДКИЙ ',60),accord('Терпкий',40),accord('Кислый',93)]}
+  const all=[pear,tea,fruit]
+  const original=Object.freeze(mix(25,75).map(Object.freeze))
+  const changed=[{id:'d',percent:25},original[1]]
+  assert.deepEqual(accordChanges(original,changed,all),[
+    {name:'Кислый',before:0,after:23},
+    {name:'Сладкий',before:50,after:45}
+  ])
+  assert.deepEqual(accordChanges(changed,original,all)[0],{name:'Кислый',before:23,after:0})
+  assert.deepEqual(accordChanges(original,original,all),[])
+  for(const invalid of [null,mix(100),mix(50,49),mix(25,50,25)]){
+    assert.deepEqual(accordChanges(invalid,changed,all),[])
+    assert.deepEqual(accordChanges(original,invalid,all),[])
   }
 })
