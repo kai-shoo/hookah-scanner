@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#111415">
+<title>Hookah Scan</title>
+<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="product-panel.css?v=1">
+<link rel="stylesheet" href="pair.css?v=1">
+<link rel="stylesheet" href="history.css?v=4">
+<link rel="stylesheet" href="crop.css?v=1">
+<link rel="stylesheet" href="camera.css?v=4">
+<link rel="stylesheet" href="codes.css?v=4">
+<link rel="stylesheet" href="series.css?v=5">
+<link rel="stylesheet" href="photos.css?v=5">
+<script src="https://telegram.org/js/telegram-web-app.js" async></script>
+<script defer src="vendor/zxing.js"></script>
+<script defer src="history.js?v=4"></script>
+<script defer src="camera.js?v=4"></script>
+<script defer src="codes.js?v=5"></script>
+<script defer src="products.js?v=1"></script>
+<script defer src="product-panel.js?v=1"></script>
+<script defer src="pair.js?v=1"></script>
+<script defer src="series.js?v=5"></script>
+<script defer src="photos.js?v=5"></script>
+<script defer src="crop.js?v=1"></script>
+<script defer src="app.js?v=9"></script>
+<script defer src="atlas/reader.js"></script>
+<main>
+<header>
+  <svg viewBox="0 0 36 36" width="36" height="36" aria-hidden="true">
+    <rect width="36" height="36" rx="11" fill="currentColor"/>
+    <path stroke="#111415" stroke-width="4" d="M10 8V28M26 8V28M10 18H26"/>
+    <path stroke="#111415" stroke-width="2" d="M15 8V14M21 22V28"/>
+  </svg>
+  Hookah Scan <small>БЕТА</small>
+</header>
+<div class="scanner">
+  <h1>Сканер кодов</h1>
+  <p class="formats">QR · EAN-13 · Data Matrix</p>
+  <div id="modes" role="group" aria-label="Режим сканирования">
+    <button aria-pressed="true">Авто</button>
+    <button aria-pressed="false">ZXing</button>
+    <button aria-pressed="false" title="TapirScan Medium">Medium</button>
+    <button aria-pressed="false" title="TapirScan Very High">Very High</button>
+    <button aria-pressed="false" title="TapirScan Turbo 8">Turbo 8</button>
+    <button aria-pressed="false">Сравнить</button>
+  </div>
+  <section id="viewer" aria-label="Видоискатель">
+    <video playsinline muted autoplay hidden></video>
+    <svg id="art" viewBox="0 0 280 172" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-linecap="round">
+        <path stroke-width="2.5" d="M3 27V13Q3 3 13 3H27M253 3H267Q277 3 277 13V27M277 145V159Q277 169 267 169H253M27 169H13Q3 169 3 159V145"/>
+        <path d="M140 1v7m0 156v7M132 4h-18m36 0h18M132 168h-18m36 0h18" opacity=".7"/>
+        <path d="M3 48v76M277 48v76" stroke-dasharray="1 8" opacity=".55"/>
+      </g>
+      <g id="bars" stroke="url(#ink)" transform="translate(35 21.5) scale(.75)"></g>
+      <defs>
+        <linearGradient id="ink" x1="0" x2="0" y1="39" y2="133" gradientUnits="userSpaceOnUse">
+          <stop stop-color="#b3c2b9"/>
+          <stop offset="1" stop-color="#65746d"/>
+        </linearGradient>
+      </defs>
+      <path class="beam" stroke="currentColor" stroke-width="1.5" d="M12 86H268"/>
+      <path fill="currentColor" d="M1 82l6 4-6 4zM279 82l-6 4 6 4z"/>
+    </svg>
+  </section>
+  <div id="camera-tools"></div>
+  <div class="scan-feedback">
+    <p id="status" role="status">Поместите код с упаковки в рамку</p>
+    <div id="series-tools"></div>
+  </div>
+  <div id="pair-tools" role="region" aria-label="Сверка GTIN" tabindex="-1" hidden></div>
+  <button id="retry-crop" hidden>Выделить область</button>
+  <button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8Q3 6 5 6H8L10 3H14L16 6H19Q21 6 21 8V18Q21 20 19 20H5Q3 20 3 18Z"/><circle cx="12" cy="13" r="4"/></svg><span>Включить камеру</span></button>
+  <div class="photo-actions">
+    <button id="photo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M4 19L10 13L13 16L17 12L21 16"/></svg><span>Выбрать фото<span class="photo-hint">Можно несколько</span></span></button>
+    <button id="crop-photo" aria-label="Выделить область на новом фото" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2v16h16M2 6h16v16"/></svg>Выделить область</button>
+  </div>
+  <div id="crop" hidden></div>
+  <input type="file" accept="image/*" multiple hidden>
+  <div id="photo-results"></div>
+  <div id="manual"></div>
+  <div id="products"></div>
+</div>
+<section class="history" aria-labelledby="history-title">
+  <footer><h2 id="history-title">История</h2><button id="clear" hidden>Очистить</button></footer>
+  <div id="history-tools"></div>
+  <div id="items"></div>
+</section>
+<dialog aria-labelledby="result-title">
+  <h2 id="result-title"></h2>
+  <pre dir="auto"></pre>
+  <div id="pair-actions"></div>
+  <div id="details"></div>
+  <div id="product-details"></div>
+  <div id="report" role="region" aria-label="Отчёт распознавания"></div>
+  <div class="result-actions">
+    <button id="copy">Скопировать</button>
+    <button id="close">Закрыть</button>
+  </div>
+  <button id="delete-record" hidden>Удалить из истории</button>
+</dialog>
+</main>
+</html>

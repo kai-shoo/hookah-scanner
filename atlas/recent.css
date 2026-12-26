@@ -1,0 +1,78 @@
+.recent-feed {
+  display:grid;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:16px;
+  margin:0;
+  padding:0;
+  list-style:none;
+}
+.recent-card {
+  display:flex;
+  flex-direction:column;
+  gap:13px;
+  height:100%;
+  padding:18px 20px;
+  border:1px solid var(--line);
+  border-radius:20px;
+  background:white;
+  overflow-wrap:anywhere;
+}
+.recent-heading,.recent-author{display:flex;align-items:center;gap:9px}
+.recent-heading{justify-content:space-between}
+.recent-heading>div,.recent-author bdi{min-width:0}
+.recent-heading .maker,.recent-author bdi,.recent-notes{
+  display:block;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  overflow:hidden;
+}
+.recent-heading .maker{font-size:.71rem;color:var(--muted);margin-bottom:4px}
+.recent-heading h3,.recent-text p:not(.recent-notes){
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  overflow:hidden;
+}
+.recent-card .star{flex:none;font-size:1rem}
+.recent-card .star small{font-weight:500;color:var(--muted);margin-left:-3px}
+.recent-text{font-size:.94rem;color:#443f44}
+.recent-text p:not(.recent-notes){-webkit-line-clamp:3}
+.recent-notes,.recent-author time{font-size:.8rem;color:var(--muted)}
+.recent-text p+.recent-notes{margin-top:7px}
+.recent-author{margin-top:auto;font-size:.86rem}
+.recent-author span{
+  display:grid;
+  place-items:center;
+  flex:none;
+  width:29px;
+  height:29px;
+  border-radius:50%;
+  background:color-mix(in srgb,var(--dye) 22%,white);
+}
+.recent-author bdi{font-weight:590}
+.recent-author time{margin-left:auto;white-space:nowrap}
+@media (hover:hover) {
+  .recent-card:hover{box-shadow:0 4px 15px #40271c0c}
+  .recent-card:hover h3{color:var(--red)}
+}
+@media (max-width:920px) {
+  .recent-feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+}
+@media (max-width:620px) {
+  .recent-feed{
+    --review-width:min(82vw,320px);
+    display:flex;
+    overflow-x:auto;
+    margin-inline:calc(-1 * var(--edge));
+    padding:3px var(--edge) 8px;
+    scroll-padding-inline:var(--edge);
+    scroll-snap-type:x proximity;
+    scrollbar-width:thin;
+  }
+  /* The visible edge of a neighboring card must not prevent Tab from revealing it. */
+  .recent-feed:focus-within{scroll-padding-inline:calc(100% - var(--review-width))}
+  .recent-feed>li{flex:none;width:var(--review-width);scroll-snap-align:center}
+  .recent-feed>li:only-child{width:100%}
+  .recent-card{padding:15px;outline-offset:-3px}
+  .recent-author{gap:7px}
+}

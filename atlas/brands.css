@@ -1,0 +1,38 @@
+.brands-title{margin-bottom:10px}
+.brands-intro{display:flex;align-items:center;justify-content:space-between;gap:4px 12px;flex-wrap:wrap;margin-bottom:24px;color:var(--muted)}
+.brands-intro .link{color:var(--red)}
+.brand-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.brand-card{border:1px solid var(--line);border-radius:var(--radius);background:white;min-width:0;padding:16px}
+.brand-open,.brand-picture{display:flex;align-items:center}
+.brand-open{gap:16px;border-radius:16px}
+.brand-open h2{font-size:1.35rem}
+.brand-open p{font-size:.875rem;line-height:1.35;margin-top:5px;color:var(--muted)}
+.brand-open>svg{margin-left:auto;color:var(--muted)}
+.brand-picture{justify-content:center;flex:none;width:84px;height:84px;overflow:hidden;border-radius:17px;background:var(--wash)}
+.brand-picture .composition{width:77%}
+.brand-picture .cherry{width:121%}
+.brand-lines{gap:7px}
+.brand-lines .chip{gap:7px;min-height:40px;padding:8px 13px;border-radius:19px;max-width:100%}
+.brand-lines small{flex:none;font-variant-numeric:tabular-nums}
+.brand-card .brand-lines{margin-top:14px}
+.brand-card .chip{background:var(--paper);border-color:transparent;font-size:.88rem}
+.brand-context{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-bottom:26px}
+.brand-context h2{font-size:1.1rem}
+.brand-context .hint{flex-basis:100%}
+@media (hover:hover) {
+  .brand-open:hover,.brand-open:hover>svg{color:var(--red)}
+  .brand-card .chip:hover{border-color:var(--line)}
+}
+@media(max-width:600px){
+  .brands-intro{font-size:.93rem;margin-bottom:17px}
+  .brand-grid{gap:12px}
+  .brand-card{padding:13px;border-radius:19px}
+  .brand-open{gap:12px}
+  .brand-picture{width:68px;height:68px;border-radius:14px}
+  .brand-open h2{font-size:1.18rem}
+  .brand-open p{font-size:.8rem;margin-top:4px}
+  .brand-lines .chip{font-size:.84rem;padding:8px 12px}
+  .brand-card .brand-lines{margin-top:12px}
+  .brand-context h2{font-size:1rem}
+  .brand-context .hint{font-size:.81rem}
+}
