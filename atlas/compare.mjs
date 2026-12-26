@@ -126,7 +126,7 @@ function picker(root,left,choices,onChoose){
   update()
 }
 
-export function comparison(left,right,flavors,{onChoose,onSwap,onClose,onShare}){
+export function comparison(left,right,flavors,{onChoose,onSwap,onClose,onShare,onMix}){
   const root=document.createElement('section')
   root.className='comparison'
   const pair=right && left.id!==right.id
@@ -150,6 +150,7 @@ export function comparison(left,right,flavors,{onChoose,onSwap,onClose,onShare})
         </div>`:'<p>В каталоге пока один вкус</p>'}
       </div><div class="compare-results"></div>`:
       `<div class="compare-pair">${summary(left)}${summary(right,choices.length>0)}</div>
+       ${onMix?'<button class="btn compare-mix">'+icon('layers',18)+' Собрать микс из пары</button>':''}
        <div class="profile-grid">${chart(left,right)}${pyramid(left,right)}</div>`}`
     root.querySelector('.compare-back').onclick=()=>onClose()
     if(choose){
@@ -164,6 +165,7 @@ export function comparison(left,right,flavors,{onChoose,onSwap,onClose,onShare})
     } else {
       root.querySelector('.compare-swap').onclick=()=>onSwap()
       if(onShare) root.querySelector('.compare-share').onclick=()=>onShare()
+      if(onMix) root.querySelector('.compare-mix').onclick=()=>onMix()
       const change=root.querySelector('.compare-change')
       if(change) change.onclick=()=>render(true)
     }

@@ -95,3 +95,16 @@ export const samples = [
     {Кислый:87, Ягодный:78, Терпкий:74, Пряный:43},
     ['Гранат'], ['Клюква','Малина'], ['Вишня','Гвоздика'])
 ]
+
+// Original examples for the demo catalog. An editorial edition supplies its own.
+function idea(num,title,...pairs){
+  return {id:'mix-'+num,title,parts:pairs.map(([id,percent])=>({id,percent}))}
+}
+export const sampleMixes=[
+  idea(1,'Вишнёвый лимонад',['cherry-tonic',65],['lime-ice',35]),
+  idea(2,'Ореховый крем',['cocoa-hazelnut',50],['vanilla-salt',30],['espresso',20]),
+  idea(3,'Чай с белым персиком',['white-peach',55],['yuzu-tea',45]),
+  idea(4,'Ягодный сад',['forest-night',45],['raspberry-jam',35],['ruby',20]),
+  idea(5,'Сад после дождя',['green-apple',55],['warm-pear',30],['mint-frost',15]),
+  idea(6,'Тропический закат',['mango-passion',50],['coco-pineapple',35],['pink-grapefruit',15])
+]

@@ -4,6 +4,7 @@ import {catalogStore} from './catalog-store.mjs'
 import {launchRoute,startPlatform,pyramidHash} from './platform.mjs'
 import {mountReviews} from './reviews.mjs'
 import {comparison} from './compare.mjs'
+import {createMixes} from './mixes.mjs'
 import {notesLink,directory,directoryHref,validStage,noteContext} from './notes.mjs'
 import {recent} from './recent.mjs'
 import {logbook} from './logbook.mjs'
@@ -20,11 +21,12 @@ const main=$('#content'), dialog=$('#sheet')
 const source=$('meta[name="atlas-source"]')?.content
 const local=source==='local', edition=source==='edition'
 const launch=local?'':launchRoute()
-let shelf,prefs
+let shelf,prefs,mixes
 const platform=startPlatform({onBack:back,onChange:syncInstall})
 let demo=!local && !edition, ready=false, slide=0, limit=24, flavors=[], ratings={}, dict
 let featured=[], selectedFlavor, page='', toastTimer, queryTimer
 let diaryOpen=false, diaryQuery=''
+let mixHub=false, mixQuery=''
 const allKeys=['include','exclude','notes','brands','strengths']
 const fresh=()=>({q:'',sort:'default',include:[],exclude:[],intensity:0,notes:[],stage:'',brands:[],line:'',strengths:[]})
 let state=fresh()
@@ -59,8 +61,8 @@ function notice(){
   $('#notice').textContent=messages.join(' ')
 }
 function syncSearch() {
-  const q=diaryOpen?diaryQuery:['catalog','notes','brands'].includes(page)?state.q:''
-  const label=diaryOpen?'Поиск по дневнику':page==='notes'?'Найти ноту':page==='brands'?'Поиск по брендам и линейкам':'Поиск по каталогу'
+  const q=mixHub?mixQuery:diaryOpen?diaryQuery:['catalog','notes','brands'].includes(page)?state.q:''
+  const label=mixHub?'Поиск по миксам':diaryOpen?'Поиск по дневнику':page==='notes'?'Найти ноту':page==='brands'?'Поиск по брендам и линейкам':'Поиск по каталогу'
   search.placeholder=page==='brands'?'Бренд или линейка':label==='Поиск по каталогу'?'Вкус, бренд или нота':label
   search.setAttribute('aria-label',label)
   if(search.value!==q) search.value=q
@@ -111,7 +113,8 @@ function go(hash,{replace=false,focus=true}={}){
   if(hash!==location.hash){
     remember()
     const old=history.state
-    history[replace?'replaceState':'pushState']({atlas:true,depth:(old?.depth||0)+(replace?0:1),slide},'',hash)
+    const fromMix=hash==='#mixes/edit' && location.hash.startsWith('#mixes/saved/') && !replace ? location.hash : null
+    history[replace?'replaceState':'pushState']({atlas:true,depth:(old?.depth||0)+(replace?0:1),slide,fromMix},'',hash)
   }
   render({focus})
 }
@@ -155,6 +158,7 @@ function home(){
   const initial=flavors.filter(x=>x.id!==f.id).slice(0,8)
   const more=`<a href="#catalog" class="all-link">Все вкусы ${icon('arrow',18)}</a>`
   return hero(f,shelf.get(f.id),slide,featured.length)
+    +mixes.banner()
     +section('Подбор по аккорду',`<div class="quick">${quickAccords(dict.accords)}</div>`,filterButton(),'pick-accord')
     +notesLink(dict.notes)
     +matches('По вашему вкусу',picked)
@@ -206,7 +210,7 @@ function shelfPage(sub){
   return `<div class="page-head shelf-head"><h1>Моя полка</h1><span class="sub-count">${countLabel(mine.length)}</span>
     ${diaryLink}
     <button class="round shelf-transfer" aria-label="Перенос полки" title="Перенос полки" data-action="transfer">${icon('download',18)}</button></div>
-    <div class="shelf-tabs">${Object.entries(groups).map(([id,title])=>`<a href="#shelf/${id}" class="chip" ${id===pick?'aria-current="page"':''}>${title} <small>${group(id).length}</small></a>`).join('')}</div>
+    <div class="shelf-tabs">${Object.entries(groups).map(([id,title])=>`<a href="#shelf/${id}" class="chip" ${id===pick?'aria-current="page"':''}>${title} <small>${group(id).length}</small></a>`).join('')}${mixes.link()}</div>
     ${list.length?`<div class="cards">${list.map(f=>item(f)).join('')}</div>`:empty('Здесь пока пусто',
       'Откройте карточку, поставьте оценку или добавьте вкус в избранное.',homeAction)}
     <p class="footnote">Полка хранится в этом браузере. ${Object.keys(entries).length>mine.length?'Часть карточек сейчас недоступна в каталоге.':''}</p>`
@@ -253,7 +257,7 @@ function profile(){
       empty('Подходящих вкусов пока нет','Среди непробованных вкусов нет совпадений. Попробуйте снять часть ограничений.',homeAction):
       matches('Рекомендации',picks)}
     ${local?'':'<div id="availability"></div>'}
-    <div class="profile-links">${diaryLink}<button class="link" data-action="transfer">${icon('download',17)} Перенос полки</button>
+    <div class="profile-links">${diaryLink}${mixes.link()}<button class="link" data-action="transfer">${icon('download',17)} Перенос полки</button>
     <button class="link" data-action="about">${icon('info',17)} О данных и приложении</button>
     <a class="link" href="scanner.html">История сканера ${icon('out',16)}</a></div>`
 }
@@ -292,7 +296,7 @@ function detail(f) {
           <button class="btn primary" data-action="rate">${icon('star',18,!!e.rating)}${e.rating?'Моя оценка · '+e.rating:'Оценить'}</button>
           ${!e.tried?`<button class="btn" data-action="want" aria-pressed="${e.want}">${icon(e.want?'check':'bookmark',17)}${e.want?'В планах':'Хочу'}</button>`:
           `<span class="tried">${icon('check',16)}Пробовал</span>`}
-          ${favorite(f,e)}
+          ${favorite(f,e)}${mixes.cardAction(f)}
         </div>
       </div>
     </section>
@@ -301,6 +305,7 @@ function detail(f) {
       ${pyramid(f)}
     </div>
     ${personal}
+    ${mixes.forFlavor(f)}
     ${local?'<section class="block" id="reviews" tabindex="-1"></section>':''}
     ${pack?`<details class="block"><summary>Фасовки и штрихкоды</summary>${pack}
       ${demo?'<p class="hint">Тестовые коды, не связаны с реальными упаковками.</p>':''}</details>`:''}
@@ -359,7 +364,9 @@ function render({restore=false,focus=false,retain=false}={}){
   const saved=history.state?.atlas ? history.state : {}
   const oldY=window.scrollY
   const insideCatalog=['flavor','package','compare','notes','pyramid','brands'].includes(key)
-  page=Object.hasOwn(rubrics,key)||insideCatalog?key:'home'
+  page=Object.hasOwn(rubrics,key)||insideCatalog||key==='mixes'?key:'home'
+  mixHub=page==='mixes'&&(!sub||sub==='mine')
+  if(mixHub&&!restore&&!retain) mixQuery=''
   diaryOpen=page==='shelf' && sub==='diary'
   if(diaryOpen && !restore && !retain) diaryQuery=''
   selectedFlavor=undefined
@@ -386,14 +393,16 @@ function render({restore=false,focus=false,retain=false}={}){
     if(link.dataset.route===active) link.setAttribute('aria-current','page')
     else link.removeAttribute('aria-current')
   })
-  const titles={...rubrics,compare:'Сравнение вкусов',notes:'Атлас нот',pyramid:'Поиск по пирамиде',brands:'Бренды'}
+  const titles={...rubrics,mixes:'Миксы',compare:'Сравнение вкусов',notes:'Атлас нот',pyramid:'Поиск по пирамиде',brands:'Бренды'}
   document.title=(diaryOpen?'Дневник':selectedFlavor?.name || titles[page] || 'Атлас')+' · Слой'
   document.body.dataset.page=page
   platform.setBack(page!=='home'||dialog.open)
   syncSearch()
   const views={home,catalog,shelf:()=>shelfPage(sub),profile,scan,notes:()=>directory(flavors,state,catalogHref),
     brands:()=>brandDirectory(flavors,{q:state.q,limit},catalogHref)}
-  if(diaryOpen){
+  if(page==='mixes'){
+    main.replaceChildren(mixes.screen(addr.split('/').slice(1),mixQuery))
+  } else if(diaryOpen){
     main.replaceChildren(logbook(flavors,shelf.all(),{
       query:diaryQuery,onBack:()=>saved.depth?back():go('#shelf',{replace:true}),
       onQuery:value=>{search.value=value;performSearch();search.focus()},onRemove:removeRecord,onEdit:editRecord
@@ -419,7 +428,7 @@ function render({restore=false,focus=false,retain=false}={}){
     const swap=(a,b)=>go('#compare/'+a.id+'/'+b.id,{replace:true})
     main.replaceChildren(comparison(left,right,flavors,{
       onClose:back,onChoose:chosen=>swap(left,chosen),onSwap:()=>swap(right,left),
-      onShare:()=>share([left,right],platform)
+      onShare:()=>share([left,right],platform),onMix:()=>mixes.newMix([left.id,right.id])
     }))
   } else main.innerHTML=views[page]?.() || (selectedFlavor?detail(selectedFlavor):unavailable(page))
   clearTimeout(readerTimer)
@@ -572,6 +581,7 @@ function action(key){
       return
     }
     case 'share': return share([f],platform)
+    case 'mix': if(f) mixes.fromCard(f);return
     case 'want':
       shelf.set(f.id,{want:!entry.want})
       inform(entry.want?'Удалено из планов':'На полке в разделе «Хочу»')
@@ -612,8 +622,9 @@ main.addEventListener('change',e=>{
 function performSearch(){
   clearTimeout(queryTimer)
   // Diary searches can contain private text. Keep them out of URLs and history.
-  if(diaryOpen){
-    diaryQuery=search.value
+  if(diaryOpen || mixHub){
+    if(mixHub)mixQuery=search.value
+    else diaryQuery=search.value
     render({retain:true})
     window.scrollTo({top:0,behavior:'instant'})
     return
@@ -655,7 +666,7 @@ window.addEventListener('offline',notice)
 function onShelfChange(external){
   notice()
   if(!external) return
-  if(page==='scan'||page==='compare') return
+  if(page==='scan'||page==='compare'||page==='mixes'&&!mixHub) return
   if(dialog.open){refreshDeferred=true;return}
   render({retain:true})
 }
@@ -673,11 +684,13 @@ main.addEventListener('touchend',e=>{
 },{passive:true})
 
 async function start(){
+  let ideas=[]
   if(local){
     const res=await fetch('data.json',{cache:'no-store'})
     if(!res.ok) throw Error('Каталог недоступен')
     const data=await res.json()
     flavors=data.flavors
+    ideas=data.mixes
     demo=data.demo===true
     try {
       const ratingRes=await fetch('ratings',{cache:'no-store',signal:AbortSignal.timeout(3500)})
@@ -689,11 +702,19 @@ async function start(){
     const data=await res.json()
     if(data.format!=='sloy-atlas'||data.version!==1||!Array.isArray(data.flavors)) throw Error('Неверный формат выпуска')
     flavors=data.flavors
+    ideas=data.mixes
   } else {
-    flavors=(await import('./samples.mjs')).samples
+    const sample=await import('./samples.mjs')
+    flavors=sample.samples
+    ideas=sample.sampleMixes
   }
   shelf=createShelf(local||edition?catalogStore(flavors,source):undefined,recoverDraft)
   shelf.subscribe(onShelfChange)
+  mixes=createMixes({flavors,ideas,source:source||'demo',shelf,platform,go,inform,
+    onExternal(){if(mixHub || page==='mixes' && location.hash.startsWith('#mixes/saved/')){
+      if(dialog.open)refreshDeferred=true
+      else render({retain:true})
+    }}})
   dict=dictionary(flavors)
   prefs=preferenceStore(dict.accords,source||'demo')
   window.addEventListener('storage',e=>{

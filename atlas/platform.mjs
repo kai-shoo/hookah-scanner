@@ -41,8 +41,10 @@ export function launchRoute(){
   url.searchParams.delete('tgWebAppStartParam')
   const item=/^flavor_([a-z0-9][a-z0-9_-]{0,80})$/.exec(route)
   const pair=/^pair_([a-z0-9][a-z0-9-]{0,80})_([a-z0-9][a-z0-9-]{0,80})$/.exec(route)
+  const mix=/^mix_([\w-]{1,508})$/.exec(route)
   const screen=item ? 'flavor/'+item[1] : pair ? 'compare/'+pair[1]+'/'+pair[2] :
-    ['catalog','notes','pyramid','brands','shelf','scan','profile'].includes(route) ? route : fromPyramidStart(route)||'home'
+    mix ? 'mixes/share/'+mix[1] : route?.startsWith('mix_') ? 'mixes/share' :
+    ['catalog','notes','pyramid','brands','shelf','scan','profile','mixes'].includes(route) ? route : fromPyramidStart(route)||'home'
   if(!url.hash || fragment) url.hash='#'+screen
   const script=document.querySelector('script[src^="https://telegram.org/js/telegram-web-app.js"]')
   function finish(){
@@ -180,6 +182,10 @@ export function startPlatform({onBack,onChange}={}){
     },
     sharePyramid(selection){
       return publicLink(pyramidStart(selection),pyramidHash(selection))
+    },
+    shareMix(token){
+      if(!/^[\w-]{1,508}$/.test(token)) return null
+      return publicLink('mix_'+token,'mixes/share/'+token)
     },
     canSend(url){
       return hosted && typeof app?.openTelegramLink==='function' && url.protocol==='https:'

@@ -20,7 +20,7 @@ export function observePanel(fn) {
   })
 }
 
-function panel(title,content,kind='') {
+export function panel(title,content,kind='') {
   modal.className=kind
   modal.innerHTML=`<div class="sheet-inner">
     <header class="sheet-head"><h2 id="sheet-title">${esc(title)}</h2>
@@ -30,6 +30,7 @@ function panel(title,content,kind='') {
   modal.scrollTop=0
   document.body.classList.add('locked')
   onDisplay?.(true)
+  return modal
 }
 
 export function editPreferences(accords,initial,{count,onSave}) {
@@ -363,7 +364,7 @@ export function transfer(flavors,shelf,onDone){
   const skipped=n=>n?'Одноимённые позиции пропущены при переносе · '+n+'. Записи на полке сохранены.':''
   panel('Перенос полки',`<div class="sheet-body transfer">
     <h3>Сохранить в файл</h3>
-    <p>В файл попадут ваши отметки и весь дневник доступных вкусов, включая даты, оценки, ноты и личные заметки. Предпочтения подбора останутся в браузере. Не отправляйте файл посторонним.</p>
+    <p>В файл попадут ваши отметки и весь дневник доступных вкусов, включая даты, оценки, ноты и личные заметки. Миксы можно перенести отдельно в разделе «Мои миксы». Предпочтения подбора останутся в браузере. Не отправляйте файл посторонним.</p>
     <p id="transfer-skipped" class="hint" role="status">${skipped(first.skipped)}</p>
     <button class="btn" id="download-shelf" ${first.entries.length?'':'disabled'}>${icon('download',17)} Скачать JSON</button>
     <h3>Загрузить из файла</h3>
@@ -437,8 +438,10 @@ export function about({local,demo,installed}){
     <p>В профиле выберите аккорды и крепость. Достаточно совпадения хотя бы одного любимого аккорда. Подбор пропустит уже знакомые вкусы и все исключённые аккорды. В каталоге останутся все карточки.</p>
     <p>Сходство аккордов и нот помогает упорядочить подборку. Чем выше ваша оценка, тем сильнее вкус влияет на рекомендации. Оценки 1 и 2 в подборе не участвуют.</p>
     <p>В дневнике можно добавить несколько впечатлений об одном вкусе. Профиль учитывает последнюю добавленную запись. Если удалить её, вернётся предыдущая.</p>
+    <h3>Миксы</h3>
+    <p>Выберите от двух до пяти вкусов. Шкала показывает среднюю интенсивность аккорда с учётом долей. Реальное впечатление можно записать отдельно. В ссылке на микс есть только состав и доли.</p>
     <h3>Где хранятся данные</h3>
-    <p>Полка, заметки и настройки доступны в этом браузере. При очистке данных сайта они исчезнут. Сохраните копию через «Перенос полки» в профиле. Предпочтения не входят в файл полки. У сканера отдельная локальная история, её можно отключить.</p>
+    <p>Полка, миксы, заметки и настройки доступны в этом браузере. Перед очисткой данных сайта сохраните полку через «Перенос полки» в профиле. Для личных рецептов выберите «Перенос миксов» в разделе «Мои миксы». Предпочтения не входят в файл полки или миксов. У сканера отдельная история, её можно отключить.</p>
     <p>${local?'Отзывы появятся у других посетителей этого каталога после отправки и модерации. Право на изменение связано с сессией браузера.':'В автономном каталоге нет общего рейтинга и отправки отзывов.'}</p>
     ${installed?'':'<h3>Установка</h3><p>Откройте веб-версию в браузере. Если установка доступна, выберите «Установить приложение» в меню браузера или «Поделиться» → «На экран Домой».</p>'}
     </div><footer class="sheet-foot"><button class="btn primary" data-dismiss>Понятно</button></footer>`)
@@ -455,6 +458,10 @@ export function sharePyramid(selection,platform){
   if(!Object.keys(selection).length) return
   const title='Пирамида вкуса · '+Object.keys(stages).map(k=>selection[k]).filter(Boolean).join(' → ')
   return shareAddress(platform.sharePyramid(selection),title,'Ссылка на подбор',platform)
+}
+
+export function shareMix(token,platform){
+  return shareAddress(platform.shareMix(token),'Состав микса · Слой','Ссылка на микс',platform)
 }
 
 async function shareAddress(url,title,label,platform){

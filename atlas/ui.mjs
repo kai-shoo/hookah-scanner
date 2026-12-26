@@ -102,7 +102,7 @@ export function quickAccords(all) {
 export function header(){
   return `<div class="wrap top-line">
     <a class="brand" data-route="home" href="#home" aria-label="Слой, на главную"><img src="atlas/mark.svg" width="38" height="38" alt="">слой</a>
-    <nav class="major" aria-label="Навигация">${['home','catalog','shelf'].map(key=>`<a data-route="${key}" href="#${key}">${rubrics[key]}</a>`).join('')}</nav>
+    <nav class="major" aria-label="Навигация">${['home','catalog','mixes','shelf'].map(key=>`<a data-route="${key}" href="#${key}">${rubrics[key]||'Миксы'}</a>`).join('')}</nav>
     <form class="search" role="search" autocomplete="off">${icon('search',20)}<input name="search" type="search" aria-label="Поиск по каталогу" placeholder="Вкус, бренд или нота" maxlength="128" enterkeyhint="search"><kbd>/</kbd><button type="button" aria-label="Очистить поиск" data-action="clear-search" hidden>${icon('close',18)}</button></form>
     <a class="scan-link" href="#scan" aria-label="Сканировать упаковку">${icon('scan',21)}<span>Сканировать</span></a>
     <a class="profile-link" data-route="profile" href="#profile" aria-label="Профиль">${icon('person',21)}</a>
