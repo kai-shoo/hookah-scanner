@@ -5,6 +5,7 @@ import {launchRoute,startPlatform,pyramidHash} from './platform.mjs'
 import {mountReviews} from './reviews.mjs'
 import {comparison} from './compare.mjs'
 import {createMixes} from './mixes.mjs'
+import {cameraSession} from './camera-session.mjs'
 import {notesLink,directory,directoryHref,validStage,noteContext} from './notes.mjs'
 import {recent} from './recent.mjs'
 import {logbook} from './logbook.mjs'
@@ -22,7 +23,7 @@ const source=$('meta[name="atlas-source"]')?.content
 const local=source==='local', edition=source==='edition'
 const launch=local?'':launchRoute()
 let shelf,prefs,mixes
-const platform=startPlatform({onBack:back,onChange:syncInstall})
+const platform=startPlatform({onBack:back,onChange:syncInstall,onDeactivate:()=>lens.suspend()})
 let demo=!local && !edition, ready=false, slide=0, limit=24, flavors=[], ratings={}, dict
 let featured=[], selectedFlavor, page='', toastTimer, queryTimer
 let diaryOpen=false, diaryQuery=''
@@ -34,6 +35,7 @@ const byId=id=>flavors.find(f=>f.id===id)
 const homeAction='<a class="btn primary" href="#catalog">Перейти в каталог</a>'
 
 $('#top').innerHTML=header()
+const lens=cameraSession($('#camera-session'))
 $('#tabs').innerHTML=tabs()
 const search=$('.search input')
 const searchButton=$('[data-action="clear-search"]')
@@ -327,16 +329,31 @@ function scan(){
 
 // Do not accept a photo before the deferred reader bundle has installed its
 // change handler. The optional Telegram SDK may still be loading at this point.
-let readerTimer
+let readerTimer,resumeFrame
+function resumeCamera(frame){
+  if(!lens.available() || !frame?.isConnected) return
+  if(frame.hasAttribute('inert')){
+    resumeFrame=frame
+    return
+  }
+  const button=frame.contentDocument?.querySelector('#start')
+  if(button){
+    button.click()
+    button.focus({preventScroll:true})
+    frame.scrollIntoView({block:'nearest'})
+  }
+}
 function readerStatus(frame){
   if(!frame.isConnected || !frame.hasAttribute('inert')) return
   clearTimeout(readerTimer)
   const placeholder=$('.scan-placeholder')
   if(frame.contentDocument?.documentElement?.dataset.readerReady==='true'){
+    lens.attach(frame)
     frame.removeAttribute('inert')
     placeholder.hidden=true
     const example=$('[data-action="fill-demo"]')
     if(example) example.disabled=false
+    if(frame===resumeFrame) resumeCamera(frame)
   }else{
     placeholder.querySelector('span').textContent='Не удалось открыть сканер. Проверьте подключение и попробуйте ещё раз.'
     placeholder.querySelector('button').hidden=false
@@ -355,6 +372,8 @@ function unavailable(key){
 
 function render({restore=false,focus=false,retain=false}={}){
   if(!ready) return
+  lens.leave()
+  resumeFrame=null
   refreshDeferred=false
   const previous=selectedFlavor
   const reviewDraft=retain && $('#reviews [data-review-draft]') ? $('#reviews') : null
@@ -539,6 +558,13 @@ function action(key){
   switch(key){
     case 'back': return back()
     case 'retry-reader': return render({focus:true})
+    case 'resume-camera':
+      if(!lens.available()) return
+      if(page!=='scan') go('#scan')
+      return resumeCamera($('#reader'))
+    case 'end-camera':
+      lens.finish()
+      return inform('Камера выключена')
     case 'about': return about({local,demo,installed:local||platform.telegram()||matchMedia('(display-mode:standalone)').matches})
     case 'install': return platform.install()
     case 'preferences': {
@@ -666,7 +692,12 @@ window.addEventListener('offline',notice)
 function onShelfChange(external){
   notice()
   if(!external) return
-  if(page==='scan'||page==='compare'||page==='mixes'&&!mixHub) return
+  if(page==='scan'||page==='compare') return
+  if(page==='mixes'&&!mixHub){
+    // Keep an active range input, draft or modal mounted across shelf changes.
+    main.querySelector('.mix-page')?.dispatchEvent(new Event('shelfchange'))
+    return
+  }
   if(dialog.open){refreshDeferred=true;return}
   render({retain:true})
 }

@@ -36,6 +36,18 @@ p{overflow-wrap:anywhere}
 .skip{position:fixed;left:8px;top:-100px;z-index:20;background:white;border-radius:8px;padding:8px}
 .skip:focus{top:12px}
 #top{position:sticky;z-index:5;top:0;padding-top:var(--top);background:#faf9f6f7;border-bottom:1px solid var(--line);backdrop-filter:blur(16px)}
+#camera-session{background:var(--ink);color:white}
+#camera-session .wrap{display:flex;align-items:center;gap:6px 12px;padding:7px 0;flex-wrap:wrap;font-size:.88rem}
+#camera-session span{margin-right:auto;font-weight:600}
+#camera-session small{font-weight:450;color:#e0dadd;font-size:.86rem}
+#camera-session button{display:flex;gap:7px;align-items:center;justify-content:center;min-height:44px;font-weight:620;padding:0 10px;border-radius:22px}
+#camera-session [data-action=resume-camera]{background:#ffb5a4;color:var(--ink);padding:0 16px}
+#camera-session :focus-visible{outline-color:white;outline-offset:2px}
+@media(max-width:620px){
+  #camera-session .wrap{gap:4px 6px;font-size:.81rem}
+  #camera-session span{width:100%;text-align:center}
+  #camera-session [data-action=resume-camera]{flex:1;padding:0 6px}
+}
 .top-line,.brand,.major,.scan-link,.search,.actions,.meta,.hero-top,.hero-tags,.section-head,.card-head,.card-title,.card-tags,.row-tags,.profile-links,.page-head,.catalog-tools,.detail-tools,.bio-line,.sheet-head,.sheet-foot,.filter-label,.rating-caption,.add-note,.pack,#bottom{display:flex;align-items:center}
 .top-line{height:80px;gap:14px}
 .brand{font-size:2rem;font-weight:850;line-height:1;letter-spacing:-.066em;gap:9px;padding-bottom:4px;margin-right:clamp(6px,2.5vw,36px)}

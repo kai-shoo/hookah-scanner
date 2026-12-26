@@ -2,6 +2,7 @@ import {esc,icon} from './ui.mjs'
 import {addPart,equalMix,removePart,setPercent,pairSuggestions} from './mix-model.mjs'
 import {describeMix,mixBar,mixCount,mixPartsLabel,mixRows,pickRow} from './mix-view.mjs'
 import {choosePart} from './mix-panels.mjs'
+import {connectShelf,compareOriginal,changedParts} from './mix-adapt.mjs'
 
 export function mixEditor(draft,{flavors,lookup,shelf,save,share,discard}){
   const root=document.createElement('div')
@@ -20,6 +21,7 @@ export function mixEditor(draft,{flavors,lookup,shelf,save,share,discard}){
       </div>
       <div class="mix-total"></div>
       <div class="mix-parts"></div>
+      <div class="mix-shelf" hidden></div>
       <div class="mix-builder-foot">
         <button class="btn mix-add">${icon('plus',18)} Добавить вкус</button>
         <p class="hint" data-help></p>
@@ -28,6 +30,7 @@ export function mixEditor(draft,{flavors,lookup,shelf,save,share,discard}){
         <button class="btn primary" data-save>${icon('bookmark',17)} ${draft.base?'Далее':'Сохранить микс'}</button>
         <button class="round" data-share aria-label="Поделиться составом">${icon('share',18)}</button>
       </div>
+      <button class="link mix-review" data-review-original hidden>${icon('layers',17)} Сравнить с исходным</button>
       <div class="mix-quick" hidden></div>
       <span class="mix-sr" role="status" aria-atomic="true"></span>
     </section>
@@ -36,7 +39,21 @@ export function mixEditor(draft,{flavors,lookup,shelf,save,share,discard}){
 
   const $=selector=>root.querySelector(selector)
   const add=$('.mix-add'),equal=$('[data-equal]'),result=$('.mix-result')
+  const review=$('[data-review-original]')
+  const refreshShelf=connectShelf(root,{flavors,lookup,shelf,parts:()=>draft.parts,
+    onApply(next,index){
+      draft.original??=draft.parts
+      draft.parts=next
+      rebuild(`[data-swap="${index}"]`)
+    }})
+  review.onclick=()=>compareOriginal(draft.original,draft.parts,flavors,lookup,()=>{
+    draft.parts=draft.original
+    rebuild('input[type=number]')
+  })
   function paint(){
+    // Number inputs commit on blur. Reveal the comparison below all actions
+    // so the button being pressed never moves between pointerdown and click.
+    review.hidden=!changedParts(draft.original,draft.parts)
     $('.mix-total').innerHTML=mixBar(draft.parts)
     result.innerHTML=draft.parts.length>=2?describeMix(draft.parts,flavors):''
     result.hidden=!result.innerHTML
@@ -49,6 +66,7 @@ export function mixEditor(draft,{flavors,lookup,shelf,save,share,discard}){
     const n=draft.parts.length
     $('.sub-count').textContent=mixCount(draft.parts)
     $('.mix-parts').innerHTML=mixRows(draft.parts,lookup,true)
+    refreshShelf()
     if(n===flavors.length){
       for(const b of root.querySelectorAll('[data-swap]')){
         b.disabled=true

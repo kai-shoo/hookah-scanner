@@ -40,7 +40,7 @@ export function mixRows(parts,lookup,editing=false){
   return parts.map(({id,percent},i)=>{
     const f=lookup(id),name=esc(f.name)
     const flavor=`<span class="mix-thumb" style="--wash:${palette(f)}">${art(f)}</span>
-      <span class="mix-name"><small>${esc(line(f))}</small><strong>${name}</strong></span>`
+      <span class="mix-name"><small>${esc(line(f))}</small><strong>${name}</strong><span class="mix-mark" hidden></span></span>`
     return `<div class="mix-row" style="--ink-dot:${swatch(i)}" data-index="${i}">
       ${editing?`<button class="mix-ingredient" data-swap="${i}" aria-label="Заменить ${name}">${flavor}${icon('down',15)}</button>`
         :`<a class="mix-ingredient" href="#flavor/${esc(f.id)}">${flavor}${icon('next',16)}</a>`}
@@ -63,12 +63,12 @@ export function describeMix(parts,flavors){
     </section>${pyramid(profile)}`
 }
 
-export function pickRow(f,reason){
+export function pickRow(f,reason,action='plus'){
   return `<button type="button" class="mix-pick" data-pick="${esc(f.id)}">
     <span class="mix-thumb" style="--wash:${palette(f)}">${art(f)}</span>
     <span class="mix-name"><small>${esc(line(f))}</small><strong>${esc(f.name)}</strong>
       <span class="mix-reason">${esc(reason||f.accords.slice(0,2).map(a=>a.name).join(' · '))}</span>
-    </span>${icon('plus',19)}</button>`
+    </span>${icon(action,19)}</button>`
 }
 
 export function mixPartsLabel(parts,lookup){

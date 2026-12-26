@@ -1,4 +1,4 @@
-import {fold,notesOf} from './taste.mjs'
+import {fold,notesOf,similar} from './taste.mjs'
 
 const validId=id=>typeof id==='string' && id.length>0 && id===id.trim()
 const visible=f=>validId(f?.id) && f.visible!==false && f.hidden!==true
@@ -137,6 +137,38 @@ export function mixProfile(parts,flavors){
     accords:rows.map(({name,color,weight})=>({name,color,intensity:Math.max(1,Math.round(weight/100))})),
     notes:pyramid,commonNotes:shared(ranked(labels)),commonAccords:shared(rows)
   }
+}
+
+export function accordChanges(before,after,flavors){
+  if(!validMix(before,flavors) || !validMix(after,flavors)) return []
+  const rows=new Map()
+  for(const [side,parts] of [['before',before],['after',after]]){
+    for(const {name,intensity} of mixProfile(parts,flavors).accords){
+      const key=fold(name)
+      if(!rows.has(key)) rows.set(key,{name,before:0,after:0})
+      rows.get(key)[side]=intensity
+    }
+  }
+  const delta=row=>Math.abs(row.after-row.before)
+  return [...rows.values()].filter(row=>row.before!==row.after).sort((a,b)=>delta(b)-delta(a))
+}
+
+export function shelfAlternatives(parts,index,flavors,entries){
+  const selected=resolve(parts,flavors)
+  if(selected.length<2 || !Number.isInteger(index) || !selected[index] || !entries) return []
+  const target=selected[index].flavor
+  const used=new Set(parts.map(part=>part.id))
+  const choices=flavors.filter(f=>visible(f) && !used.has(f.id) && Object.hasOwn(entries,f.id))
+  const remaining=new Set(choices)
+  const targetNotes=notes(target)
+  const picks=similar(choices,target,choices.length).map(({flavor,shared})=>{
+    remaining.delete(flavor)
+    const name=shared[0].trim(), key=fold(name)
+    const note=targetNotes.has(key) && notes(flavor).has(key)
+    return {flavor,reason:(note ? 'Общая нота' : 'Общий аккорд')+' «'+name+'»'}
+  })
+  for(const flavor of remaining) picks.push({flavor,reason:'Нет общих нот и аккордов'})
+  return picks
 }
 
 export function pairSuggestions(parts,flavors,mode='common'){

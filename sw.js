@@ -1,6 +1,6 @@
 // Bump this revision when releasing any asset. An update activates after the
 // old clients close, so an open tasting form keeps its matching scripts.
-const revision = 'v1-mixes-1'
+const revision = 'v1-mixes-2'
 // scripts/edition.mjs pins the public asset list and exact catalog bytes here.
 const edition = null
 const scope = self.registration.scope

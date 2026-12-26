@@ -23,17 +23,19 @@
     container.setAttribute('aria-label','Управление камерой')
     container.hidden=true
 
-    function stop(){
+    function stop(pause=false){
       const session=current
-      if(!session) return
+      if(!session) return false
       current=null
       session.cancel(false)
       session.detach?.()
       video.hidden=true
       video.srcObject=null
-      if(session.stream) release(session.stream)
+      const paused=session.host?.release(session.stream,pause && !session.torch)
+      if(session.stream && !paused) release(session.stream)
       container.hidden=true
       container.replaceChildren()
+      return !!paused
     }
 
     async function controls(session,track,media){
@@ -66,6 +68,7 @@
       const {min,max,step}=caps?.zoom || {}
       let zoom=settings.zoom ?? min
       let lit=settings.torch===true
+      session.torch=lit
       function update(){
         buttons.forEach(el=>el.disabled=busy)
         if(torch) torch.setAttribute('aria-pressed',lit)
@@ -78,6 +81,7 @@
 
       async function change(key,value){
         busy=true
+        if(key==='torch') session.torch=true
         status.textContent=''
         update()
         try {
@@ -85,7 +89,7 @@
           if(current!==session) return
           // Browsers may silently skip an advanced constraint.
           const actual=track.getSettings?.()[key] ?? value
-          if(key==='torch') lit=actual
+          if(key==='torch') session.torch=lit=actual
           else zoom=actual
           if(actual!==value) status.textContent='Настройка недоступна'
         } catch {
@@ -139,7 +143,9 @@
       if(!media?.getUserMedia) throw new Error('Камера недоступна. Откройте страницу по HTTPS или выберите фото.')
       const source=deviceId ? {deviceId:{exact:deviceId}} : {facingMode:{ideal:'environment'}}
       try {
-        const stream=await media.getUserMedia({video:{...source,width:{ideal:1920},height:{ideal:1080}}})
+        const options={video:{...source,width:{ideal:1920},height:{ideal:1080}}}
+        session.host=window.frameElement?.cameraSession
+        const stream=await (session.host ? session.host.acquire(options,onError) : media.getUserMedia(options))
         if(current!==session){
           release(stream)
           return false

@@ -73,7 +73,7 @@ function optional(action){
   try { action() } catch {}
 }
 
-export function startPlatform({onBack,onChange}={}){
+export function startPlatform({onBack,onChange,onDeactivate}={}){
   const hosted = !document.querySelector('meta[name="atlas-source"][content="local"],script[src="telegram-disabled"]')
   let app = null, backVisible = false, prompt = null, shortcut = false
   const changed = ()=>onChange?.()
@@ -98,6 +98,7 @@ export function startPlatform({onBack,onChange}={}){
     prompt = null
     optional(()=>app.ready())
     optional(()=>app.expand())
+    if(onDeactivate) optional(()=>app.onEvent?.('deactivated',onDeactivate))
     optional(()=>app.BackButton?.onClick(()=>{ if(backVisible) onBack?.() }))
     syncBack()
     optional(insets)
