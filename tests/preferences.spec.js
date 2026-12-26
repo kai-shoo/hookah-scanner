@@ -91,5 +91,6 @@ test('the profile explains why a recommendation appears and what the shelf expor
   const about=page.getByRole('dialog',{name:'Об атласе'})
   await expect(about).toContainText('исключённые аккорды')
   await expect(about).toContainText('Предпочтения не входят в файл полки')
+  await expect(about).toContainText('«Перенос миксов» в разделе «Мои миксы»')
   await expect(about).toContainText('последнюю добавленную запись')
 })
